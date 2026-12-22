@@ -1,0 +1,18 @@
+# Astha Grocery - Root Apache Configuration
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    # Deny direct access to hidden files/folders (like .git, .env)
+    RewriteRule "(^|/)\." - [F,L]
+</IfModule>
+
+<FilesMatch "^(README\.md|\.gitignore)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>

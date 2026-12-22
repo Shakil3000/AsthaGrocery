@@ -1,0 +1,128 @@
+/* ============================================================================
+ * Astha Grocery - Admin Panel Stylesheet
+ * ============================================================================ */
+
+.admin-body { background: #f1f5f9; }
+.admin-shell { display: grid; min-height: 100vh; }
+
+.admin-sidebar {
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 1.25rem;
+}
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.1rem;
+    margin-bottom: 1.25rem;
+}
+.admin-brand:hover { text-decoration: none; }
+.admin-nav { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.admin-nav a {
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+    color: #cbd5e1;
+    font-weight: 500;
+    font-size: 0.92rem;
+}
+.admin-nav a:hover, .admin-nav a.active {
+    background: #1e293b;
+    color: #fff;
+    text-decoration: none;
+}
+.admin-divider { display: none; border: 0; border-top: 1px solid #1e293b; margin: 0.75rem 0; }
+
+.admin-topbar {
+    background: #fff;
+    border-bottom: 1px solid var(--color-border);
+    padding: 0.9rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+.admin-page-title { font-weight: 800; font-size: 1.15rem; }
+.admin-user { display: flex; align-items: center; gap: 0.75rem; font-size: 0.9rem; }
+.admin-content { padding: 1.25rem; display: grid; gap: 1.25rem; }
+
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 1rem;
+}
+.kpi-card {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    padding: 1.1rem;
+    display: grid;
+    gap: 0.3rem;
+}
+.kpi-label { font-size: 0.84rem; color: var(--color-muted); font-weight: 600; }
+.kpi-value { font-size: 1.5rem; }
+.kpi-warn, .text-warn { color: #b45309; }
+.text-danger { color: var(--color-danger); }
+
+.admin-grid-2 { display: grid; gap: 1.25rem; }
+.admin-panel-card { padding: 1.15rem; }
+.panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+}
+.panel-head h2 { margin: 0; font-size: 1.1rem; }
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
+.toolbar-search { display: flex; gap: 0.5rem; flex: 1; max-width: 420px; }
+.filter-pills { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.data-table th, .data-table td {
+    padding: 0.65rem 0.6rem;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: middle;
+}
+.data-table th { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; color: var(--color-muted); }
+.table-product { display: flex; align-items: center; gap: 0.6rem; }
+.table-product img { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
+.table-actions { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.status-select { width: auto; padding: 0.32rem 0.5rem; font-size: 0.86rem; }
+
+.mini-tag {
+    display: inline-block;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    margin-right: 0.25rem;
+}
+.tag-deal { background: #fef3c7; color: #92400e; }
+.tag-best { background: #dcfce7; color: #166534; }
+
+.form-grid-2, .form-grid-3 { display: grid; gap: 0.85rem; }
+
+@media (min-width: 768px) {
+    .form-grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .form-grid-3 { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 1024px) {
+    .admin-shell { grid-template-columns: 230px 1fr; }
+    .admin-nav { flex-direction: column; }
+    .admin-divider { display: block; }
+    .admin-grid-2 { grid-template-columns: 1.25fr 1fr; }
+    .admin-content { padding: 1.5rem; }
+}

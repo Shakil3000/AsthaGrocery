@@ -1,0 +1,20 @@
+# Local configuration overrides (secrets)
+config/config.local.php
+.env
+
+# User-uploaded product images (keep folder tracked)
+assets/images/products/*
+!assets/images/products/.gitkeep
+assets/images/banners/*
+!assets/images/banners/.gitkeep
+
+# Logs & temp files
+*.log
+error_log
+tmp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

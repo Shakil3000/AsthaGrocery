@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astha Grocery — Live Interactive Demo</title>
+    <link rel="stylesheet" href="../assets/css/style.css">
+    <style>
+        .demo-banner {
+            background: #fef3c7;
+            border-bottom: 1px solid #fcd34d;
+            color: #78350f;
+            font-size: 0.85rem;
+            padding: 0.45rem 0;
+        }
+        .demo-banner .container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 0.5rem;
+            align-items: center;
+        }
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-bottom: 1.1rem;
+        }
+        .pill-btn {
+            padding: 0.4rem 0.8rem;
+            border-radius: 999px;
+            border: 1px solid var(--color-border);
+            background: #fff;
+            color: var(--color-text);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .pill-btn.active {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            color: #fff;
+        }
+        .toolbar-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+        .toolbar-row select { width: auto; }
+        .cart-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.45);
+            z-index: 400;
+            display: none;
+            justify-content: flex-end;
+        }
+        .cart-modal-backdrop.open { display: flex; }
+        .cart-drawer {
+            width: min(100%, 420px);
+            background: #fff;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-md);
+        }
+        .cart-drawer-head, .cart-drawer-foot {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--color-border);
+        }
+        .cart-drawer-foot { border-bottom: 0; border-top: 1px solid var(--color-border); }
+        .cart-drawer-head { display: flex; justify-content: space-between; align-items: center; }
+        .cart-drawer-head h2 { margin: 0; font-size: 1.2rem; }
+        .cart-drawer-body { flex: 1; overflow-y: auto; padding: 1rem 1.25rem; display: grid; gap: 0.75rem; align-content: start; }
+        .drawer-item {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 0.4rem 0.75rem;
+            border-bottom: 1px solid var(--color-border);
+            padding-bottom: 0.7rem;
+        }
+        .drawer-item-controls { display: flex; align-items: center; gap: 0.4rem; }
+        .qty-btn {
+            width: 28px; height: 28px; border: 1px solid var(--color-border);
+            background: #f8fafc; border-radius: 6px; font-weight: 700; cursor: pointer;
+        }
+        .checkout-fields { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
+    </style>
+</head>
+<body>
+<div class="demo-banner">
+    <div class="container">
+        <span><strong>Interactive Preview Mode:</strong> Uses the real <code>seed.sql</code> catalog in-browser (no MySQL required).</span>
+        <span>Connect MySQL for real login, DB cart &amp; admin panel.</span>
+    </div>
+</div>
+
+<div class="topbar">
+    <div class="container topbar-inner">
+        <span>Free delivery on orders over ৳1,000.00</span>
+        <span>Cash on Delivery available</span>
+    </div>
+</div>
+
+<header class="site-header">
+    <div class="container header-inner">
+        <a href="#top" class="brand">
+            <span class="brand-mark" aria-hidden="true">A</span>
+            <span class="brand-text">Astha<span>Grocery</span></span>
+        </a>
+
+        <form class="header-search" id="search-form" role="search">
+            <label for="demo-search" class="sr-only">Search groceries</label>
+            <input id="demo-search" type="search" placeholder="Search rice, mango, milk, oil..." autocomplete="off">
+            <button type="submit">Search</button>
+        </form>
+
+        <div class="header-actions">
+            <button type="button" class="icon-btn cart-link" id="open-cart-btn">
+                <span>Cart</span>
+                <span class="cart-badge" id="demo-cart-badge">0</span>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main id="top">
+    <section class="hero">
+        <div class="container hero-inner">
+            <div class="hero-copy">
+                <span class="eyebrow">Local &middot; Affordable &middot; Fast Delivery</span>
+                <h1>Fresh groceries delivered to your doorstep</h1>
+                <p>Try searching, filtering categories, viewing daily deals, adding items to your cart, and placing a sample Cash on Delivery order right here.</p>
+                <div class="hero-actions">
+                    <a href="#catalog" class="btn btn-primary btn-lg">Shop Catalog</a>
+                    <button type="button" class="btn btn-outline btn-lg" id="hero-deals-btn">Daily Deals</button>
+                </div>
+            </div>
+            <div class="hero-highlights">
+                <div class="highlight-card">
+                    <strong>20 Sample Items</strong>
+                    <span>8 Bangladeshi categories</span>
+                </div>
+                <div class="highlight-card">
+                    <strong>Free Delivery</strong>
+                    <span>Orders over ৳1,000</span>
+                </div>
+                <div class="highlight-card">
+                    <strong>Cash on Delivery</strong>
+                    <span>Instant demo checkout</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="catalog">
+        <div class="container">
+            <div class="section-head">
+                <h2>Grocery Catalog</h2>
+                <span class="muted" id="result-count">20 items</span>
+            </div>
+
+            <div class="filter-pills" id="category-pills"></div>
+
+            <div class="toolbar-row">
+                <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
+                    <label class="checkbox-row"><input type="checkbox" id="filter-deal"> Daily Deals only</label>
+                    <label class="checkbox-row"><input type="checkbox" id="filter-best"> Best Sellers only</label>
+                </div>
+                <select id="filter-sort" aria-label="Sort products">
+                    <option value="featured">Featured</option>
+                    <option value="price_asc">Price: Low to High</option>
+                    <option value="price_desc">Price: High to Low</option>
+                    <option value="name_asc">Name: A to Z</option>
+                </select>
+            </div>
+
+            <div class="product-grid" id="product-grid"></div>
+        </div>
+    </section>
+</main>
+
+<div class="cart-modal-backdrop" id="cart-backdrop" role="dialog" aria-modal="true" aria-label="Shopping cart">
+    <div class="cart-drawer">
+        <div class="cart-drawer-head">
+            <h2>Your Cart</h2>
+            <button type="button" class="btn btn-sm btn-outline" id="close-cart-btn">Close</button>
+        </div>
+        <div class="cart-drawer-body" id="drawer-items"></div>
+        <div class="cart-drawer-foot" id="drawer-summary"></div>
+    </div>
+</div>
+
+<div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+<footer class="site-footer">
+    <div class="footer-bottom">
+        <div class="container">
+            <p>&copy; 2026 Astha Grocery — CSE 3210 Demo Preview (Varendra University, Dept. of CSE).</p>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    'use strict';
+
+    const DELIVERY_FEE = 60;
+    const FREE_THRESHOLD = 1000;
+    const PLACEHOLDER = '../assets/images/placeholder.svg';
+
+    const categories = [
+        'All', 'Fresh Fruits', 'Vegetables', 'Dairy & Eggs',
+        'Rice, Dal & Oil', 'Spices & Pantry', 'Snacks & Drinks',
+        'Household Care', 'Meat & Fish'
+    ];
+
+    const products = [
+        { id: 1,  cat: 'Fresh Fruits',    name: 'Rajshahi Himsagar Mango', unit: '1 kg',   price: 180, discount: 155, stock: 45,  deal: true,  best: true },
+        { id: 2,  cat: 'Fresh Fruits',    name: 'Sagor Banana',            unit: '12 pcs', price: 120, discount: 105, stock: 30,  deal: false, best: true },
+        { id: 3,  cat: 'Fresh Fruits',    name: 'Green Apple',             unit: '1 kg',   price: 340, discount: null,stock: 20,  deal: false, best: false },
+        { id: 4,  cat: 'Vegetables',      name: 'Fresh Potato (Deshi)',    unit: '1 kg',   price: 65,  discount: 55,  stock: 100, deal: true,  best: true },
+        { id: 5,  cat: 'Vegetables',      name: 'Red Onion (Deshi)',       unit: '1 kg',   price: 110, discount: 95,  stock: 80,  deal: true,  best: true },
+        { id: 6,  cat: 'Vegetables',      name: 'Ripe Tomato',             unit: '500 g',  price: 45,  discount: null,stock: 60,  deal: false, best: false },
+        { id: 7,  cat: 'Dairy & Eggs',    name: 'Fresh Liquid Milk',       unit: '1 L',    price: 95,  discount: 88,  stock: 40,  deal: true,  best: true },
+        { id: 8,  cat: 'Dairy & Eggs',    name: 'Brown Farm Eggs',         unit: '12 pcs', price: 165, discount: 152, stock: 50,  deal: false, best: true },
+        { id: 9,  cat: 'Dairy & Eggs',    name: 'Sweet Curd (Mishti Doi)', unit: '500 g',  price: 150, discount: null,stock: 18,  deal: false, best: false },
+        { id: 10, cat: 'Rice, Dal & Oil', name: 'Miniket Rice Premium',    unit: '5 kg',   price: 390, discount: 365, stock: 35,  deal: true,  best: true },
+        { id: 11, cat: 'Rice, Dal & Oil', name: 'Mosur Dal (Deshi)',       unit: '1 kg',   price: 145, discount: null,stock: 55,  deal: false, best: true },
+        { id: 12, cat: 'Rice, Dal & Oil', name: 'Soybean Cooking Oil',     unit: '2 L',    price: 360, discount: 345, stock: 28,  deal: false, best: true },
+        { id: 13, cat: 'Spices & Pantry', name: 'Turmeric Powder (Pure)',  unit: '200 g',  price: 95,  discount: null,stock: 60,  deal: false, best: false },
+        { id: 14, cat: 'Spices & Pantry', name: 'Refined White Sugar',     unit: '1 kg',   price: 140, discount: 130, stock: 70,  deal: false, best: false },
+        { id: 15, cat: 'Snacks & Drinks', name: 'Black Leaf Tea',          unit: '400 g',  price: 230, discount: 210, stock: 42,  deal: true,  best: false },
+        { id: 16, cat: 'Snacks & Drinks', name: 'Butter Toast Biscuits',   unit: '300 g',  price: 85,  discount: null,stock: 4,   deal: false, best: false },
+        { id: 17, cat: 'Household Care',  name: 'Liquid Dishwash Gel',     unit: '500 ml', price: 135, discount: 120, stock: 32,  deal: false, best: false },
+        { id: 18, cat: 'Household Care',  name: 'Laundry Detergent',       unit: '1 kg',   price: 190, discount: null,stock: 3,   deal: false, best: false },
+        { id: 19, cat: 'Meat & Fish',     name: 'Broiler Chicken (Dressed)',unit:'1 kg',   price: 210, discount: 195, stock: 15,  deal: true,  best: true },
+        { id: 20, cat: 'Meat & Fish',     name: 'Fresh Rui Fish',          unit: '1 kg',   price: 380, discount: null,stock: 0,   deal: false, best: false }
+    ];
+
+    let activeCat = 'All';
+    const cart = new Map(); // id -> qty
+
+    const fmt = (n) => '৳' + Number(n).toFixed(2);
+    const eff = (p) => (p.discount !== null && p.discount < p.price) ? p.discount : p.price;
+
+    function toast(msg, isErr = false) {
+        const region = document.getElementById('toast-region');
+        const el = document.createElement('div');
+        el.className = 'toast' + (isErr ? ' toast-error' : '');
+        el.textContent = msg;
+        region.appendChild(el);
+        setTimeout(() => el.remove(), 2800);
+    }
+
+    function renderPills() {
+        const host = document.getElementById('category-pills');
+        host.innerHTML = '';
+        categories.forEach((cat) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'pill-btn' + (cat === activeCat ? ' active' : '');
+            btn.textContent = cat;
+            btn.addEventListener('click', () => {
+                activeCat = cat;
+                renderPills();
+                renderProducts();
+            });
+            host.appendChild(btn);
+        });
+    }
+
+    function renderProducts() {
+        const q = document.getElementById('demo-search').value.trim().toLowerCase();
+        const dealOnly = document.getElementById('filter-deal').checked;
+        const bestOnly = document.getElementById('filter-best').checked;
+        const sort = document.getElementById('filter-sort').value;
+
+        let list = products.filter((p) => {
+            if (activeCat !== 'All' && p.cat !== activeCat) return false;
+            if (dealOnly && !p.deal) return false;
+            if (bestOnly && !p.best) return false;
+            if (q && !(p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q))) return false;
+            return true;
+        });
+
+        if (sort === 'price_asc') list.sort((a, b) => eff(a) - eff(b));
+        else if (sort === 'price_desc') list.sort((a, b) => eff(b) - eff(a));
+        else if (sort === 'name_asc') list.sort((a, b) => a.name.localeCompare(b.name));
+
+        document.getElementById('result-count').textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
+        const grid = document.getElementById('product-grid');
+        grid.innerHTML = '';
+
+        if (list.length === 0) {
+            grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>No matching products</h3><p>Clear your search or choose another category.</p></div>';
+            return;
+        }
+
+        list.forEach((p) => {
+            const discountPct = p.discount ? Math.round(((p.price - p.discount) / p.price) * 100) : 0;
+            const inStock = p.stock > 0;
+            const card = document.createElement('article');
+            card.className = 'product-card';
+
+            const badge = discountPct > 0
+                ? `<span class="badge badge-deal">-${discountPct}%</span>`
+                : (!inStock ? '<span class="badge badge-muted">Out of stock</span>' : (p.best ? '<span class="badge badge-best">Best Seller</span>' : ''));
+
+            card.innerHTML = `
+                <div class="product-thumb">
+                    <img src="${PLACEHOLDER}" alt="${p.name}" loading="lazy">
+                    ${badge}
+                </div>
+                <div class="product-body">
+                    <span class="product-meta">${p.cat} &middot; ${p.unit}</span>
+                    <h3 class="product-title">${p.name}</h3>
+                    <div class="product-price-row">
+                        <span class="price-current">${fmt(eff(p))}</span>
+                        ${discountPct > 0 ? `<span class="price-old">${fmt(p.price)}</span>` : ''}
+                    </div>
+                    <button type="button" class="btn btn-primary btn-block" data-add="${p.id}" ${inStock ? '' : 'disabled'}>
+                        ${inStock ? 'Add to Cart' : 'Out of Stock'}
+                    </button>
+                </div>
+            `;
+            grid.appendChild(card);
+        });
+    }
+
+    function updateCartUI() {
+        let count = 0;
+        let subtotal = 0;
+        cart.forEach((qty, id) => {
+            const p = products.find((x) => x.id === id);
+            if (!p) return;
+            count += qty;
+            subtotal += eff(p) * qty;
+        });
+
+        document.getElementById('demo-cart-badge').textContent = String(count);
+        const body = document.getElementById('drawer-items');
+        const foot = document.getElementById('drawer-summary');
+
+        if (count === 0) {
+            body.innerHTML = '<div class="empty-state"><p class="muted">Your cart is empty.</p></div>';
+            foot.innerHTML = '';
+            return;
+        }
+
+        body.innerHTML = '';
+        cart.forEach((qty, id) => {
+            const p = products.find((x) => x.id === id);
+            if (!p) return;
+            const row = document.createElement('div');
+            row.className = 'drawer-item';
+            row.innerHTML = `
+                <div>
+                    <strong>${p.name}</strong><br>
+                    <small class="muted">${p.unit} &middot; ${fmt(eff(p))}</small>
+                </div>
+                <div style="text-align:right;font-weight:700;">${fmt(eff(p) * qty)}</div>
+                <div class="drawer-item-controls">
+                    <button type="button" class="qty-btn" data-dec="${p.id}">-</button>
+                    <span>${qty}</span>
+                    <button type="button" class="qty-btn" data-inc="${p.id}">+</button>
+                </div>
+                <div style="text-align:right;">
+                    <button type="button" class="btn btn-sm btn-danger-outline" data-rem="${p.id}">Remove</button>
+                </div>
+            `;
+            body.appendChild(row);
+        });
+
+        const fee = subtotal >= FREE_THRESHOLD ? 0 : DELIVERY_FEE;
+        const total = subtotal + fee;
+        foot.innerHTML = `
+            <div class="summary-row"><span>Subtotal</span><strong>${fmt(subtotal)}</strong></div>
+            <div class="summary-row"><span>Delivery Fee</span><strong>${fee === 0 ? 'Free' : fmt(fee)}</strong></div>
+            ${fee > 0 ? `<p class="muted small-note">Add ${fmt(FREE_THRESHOLD - subtotal)} more for free delivery.</p>` : ''}
+            <div class="summary-row summary-total"><span>Total (COD)</span><strong>${fmt(total)}</strong></div>
+            <div class="checkout-fields">
+                <input id="demo-cust-name" type="text" placeholder="Your name (e.g. Shakil)" value="Demo Shopper">
+                <input id="demo-cust-phone" type="tel" placeholder="Phone (01XXXXXXXXX)" value="01700000002">
+                <button type="button" class="btn btn-primary btn-block" id="demo-order-btn">Place Demo COD Order</button>
+            </div>
+        `;
+    }
+
+    document.getElementById('product-grid').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-add]');
+        if (!btn) return;
+        const id = Number(btn.getAttribute('data-add'));
+        const p = products.find((x) => x.id === id);
+        if (!p || p.stock <= 0) return;
+        const next = Math.min(p.stock, (cart.get(id) || 0) + 1);
+        cart.set(id, next);
+        updateCartUI();
+        toast(`${p.name} added to cart.`);
+    });
+
+    document.getElementById('drawer-items').addEventListener('click', (e) => {
+        const dec = e.target.closest('[data-dec]');
+        const inc = e.target.closest('[data-inc]');
+        const rem = e.target.closest('[data-rem]');
+        if (dec) {
+            const id = Number(dec.getAttribute('data-dec'));
+            const q = (cart.get(id) || 1) - 1;
+            if (q <= 0) cart.delete(id); else cart.set(id, q);
+            updateCartUI();
+        } else if (inc) {
+            const id = Number(inc.getAttribute('data-inc'));
+            const p = products.find((x) => x.id === id);
+            cart.set(id, Math.min(p ? p.stock : 99, (cart.get(id) || 0) + 1));
+            updateCartUI();
+        } else if (rem) {
+            cart.delete(Number(rem.getAttribute('data-rem')));
+            updateCartUI();
+        }
+    });
+
+    document.getElementById('drawer-summary').addEventListener('click', (e) => {
+        if (e.target.id === 'demo-order-btn') {
+            const code = 'AST-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(16).slice(2, 6).toUpperCase();
+            cart.clear();
+            updateCartUI();
+            document.getElementById('cart-backdrop').classList.remove('open');
+            toast(`Demo COD order ${code} placed!`);
+        }
+    });
+
+    const backdrop = document.getElementById('cart-backdrop');
+    document.getElementById('open-cart-btn').addEventListener('click', () => backdrop.classList.add('open'));
+    document.getElementById('close-cart-btn').addEventListener('click', () => backdrop.classList.remove('open'));
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('open'); });
+
+    document.getElementById('search-form').addEventListener('submit', (e) => { e.preventDefault(); renderProducts(); });
+    document.getElementById('demo-search').addEventListener('input', renderProducts);
+    document.getElementById('filter-deal').addEventListener('change', renderProducts);
+    document.getElementById('filter-best').addEventListener('change', renderProducts);
+    document.getElementById('filter-sort').addEventListener('change', renderProducts);
+    document.getElementById('hero-deals-btn').addEventListener('click', () => {
+        document.getElementById('filter-deal').checked = true;
+        renderProducts();
+        document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    renderPills();
+    renderProducts();
+    updateCartUI();
+})();
+</script>
+</body>
+</html>
