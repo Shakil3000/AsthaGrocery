@@ -1,5 +1,7 @@
 # Astha Grocery
 
+![CI](https://github.com/Shakil3000/AsthaOrganicFood/actions/workflows/ci.yml/badge.svg)
+
 **A Responsive Online Grocery Shopping Web Application**  
 CSE 3210 — E-commerce and Web Programming Project Lab  
 Department of Computer Science and Engineering, Varendra University
