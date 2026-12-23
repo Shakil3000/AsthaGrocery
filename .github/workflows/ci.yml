@@ -115,6 +115,7 @@ jobs:
           set -euo pipefail
           mysql -h 127.0.0.1 -P 3306 -u root < database/schema.sql
           mysql -h 127.0.0.1 -P 3306 -u root < database/seed.sql
+          mysql -h 127.0.0.1 -P 3306 -u root < database/migrations/step2_features.sql
           mysql -h 127.0.0.1 -P 3306 -u root -D astha_grocery -e "
             SELECT 'categories' AS tbl, COUNT(*) AS cnt FROM categories
             UNION ALL SELECT 'products', COUNT(*) FROM products
@@ -190,7 +191,8 @@ jobs:
           done
 
           # Verify real DB data rendered on home page
-          curl -sf http://127.0.0.1:8000/index.php | grep -q "Rajshahi Himsagar Mango"
+          curl -sf http://127.0.0.1:8000/index.php -o /tmp/index.html
+          grep -q "Rajshahi Himsagar Mango" /tmp/index.html
 
           # Verify JSON REST API endpoints query MySQL cleanly
           health_json=$(curl -sf "http://127.0.0.1:8000/api/health.php")
