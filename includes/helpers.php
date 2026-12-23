@@ -32,7 +32,7 @@ function asset(string $path): string
 /** Format a numeric amount in Bangladeshi Taka. */
 function format_bdt(float $amount): string
 {
-    return CURRENCY_SYMBOL . number_format($amount, 2);
+    return ASTHA_CURRENCY_SYMBOL . number_format($amount, 2);
 }
 
 /** Effective unit price considering optional discount_price. */

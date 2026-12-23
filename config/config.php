@@ -29,7 +29,7 @@ define('DB_USER', (string)($local['db_user'] ?? 'root'));
 define('DB_PASS', (string)($local['db_pass'] ?? ''));
 
 // Store commerce defaults (BDT / Cash on Delivery)
-define('CURRENCY_SYMBOL', '৳');
+define('ASTHA_CURRENCY_SYMBOL', '৳');
 define('DELIVERY_FEE', 60.00);
 define('FREE_DELIVERY_THRESHOLD', 1000.00);
 define('LOW_STOCK_THRESHOLD', 5);
