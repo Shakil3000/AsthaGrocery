@@ -35,6 +35,8 @@ $flashes = flash_pop_all();
             <a href="<?= e(url('admin/products.php')) ?>" class="<?= $activeNav === 'products' ? 'active' : '' ?>">Products</a>
             <a href="<?= e(url('admin/categories.php')) ?>" class="<?= $activeNav === 'categories' ? 'active' : '' ?>">Categories</a>
             <a href="<?= e(url('admin/orders.php')) ?>" class="<?= $activeNav === 'orders' ? 'active' : '' ?>">Orders</a>
+            <a href="<?= e(url('admin/users.php')) ?>" class="<?= $activeNav === 'users' ? 'active' : '' ?>">Users</a>
+            <a href="<?= e(url('admin/messages.php')) ?>" class="<?= $activeNav === 'messages' ? 'active' : '' ?>">Messages</a>
             <hr class="admin-divider">
             <a href="<?= e(url('index.php')) ?>">View Storefront &rarr;</a>
         </nav>

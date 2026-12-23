@@ -17,10 +17,62 @@ if (is_post()) {
     $orderId = (int)($_POST['order_id'] ?? 0);
     $newStatus = (string)($_POST['status'] ?? '');
 
+    $allowedTransitions = [
+        'pending'          => ['confirmed', 'processing', 'cancelled'],
+        'confirmed'        => ['processing', 'out_for_delivery', 'cancelled'],
+        'processing'       => ['out_for_delivery', 'delivered', 'cancelled'],
+        'out_for_delivery' => ['delivered', 'cancelled'],
+        'delivered'        => [],
+        'cancelled'        => [],
+    ];
+
     if ($orderId > 0 && isset($statusLabels[$newStatus])) {
-        $stmt = db()->prepare('UPDATE orders SET status = :status WHERE id = :id');
-        $stmt->execute(['status' => $newStatus, 'id' => $orderId]);
-        flash_set('success', 'Order status updated to ' . $statusLabels[$newStatus] . '.');
+        $pdo = db();
+        try {
+            $pdo->beginTransaction();
+
+            $curStmt = $pdo->prepare('SELECT status FROM orders WHERE id = :id FOR UPDATE');
+            $curStmt->execute(['id' => $orderId]);
+            $currentStatus = $curStmt->fetchColumn();
+
+            if ($currentStatus === false) {
+                $pdo->rollBack();
+                flash_set('error', 'Order not found.');
+            } elseif ($currentStatus === $newStatus) {
+                $pdo->rollBack();
+                flash_set('info', 'Order is already ' . $statusLabels[$newStatus] . '.');
+            } elseif (!in_array($newStatus, $allowedTransitions[$currentStatus] ?? [], true)) {
+                $pdo->rollBack();
+                flash_set('error', 'Cannot change order from ' . ($statusLabels[$currentStatus] ?? $currentStatus) . ' to ' . $statusLabels[$newStatus] . '.');
+            } else {
+                $upd = $pdo->prepare('UPDATE orders SET status = :status WHERE id = :id');
+                $upd->execute(['status' => $newStatus, 'id' => $orderId]);
+
+                // Restore stock atomically when an order is cancelled
+                if ($newStatus === 'cancelled') {
+                    $itemsStmt = $pdo->prepare('SELECT product_id, quantity FROM order_items WHERE order_id = :oid AND product_id IS NOT NULL');
+                    $itemsStmt->execute(['oid' => $orderId]);
+                    $restoreStmt = $pdo->prepare('UPDATE products SET stock_qty = stock_qty + :qty WHERE id = :pid');
+                    foreach ($itemsStmt->fetchAll() as $item) {
+                        $restoreStmt->execute([
+                            'qty' => (int)$item['quantity'],
+                            'pid' => (int)$item['product_id'],
+                        ]);
+                    }
+                    flash_set('success', 'Order cancelled and product stock restored.');
+                } else {
+                    flash_set('success', 'Order status updated to ' . $statusLabels[$newStatus] . '.');
+                }
+
+                $pdo->commit();
+            }
+        } catch (Throwable $ex) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('Admin order status update failed: ' . $ex->getMessage());
+            flash_set('error', 'Could not update order status. Please try again.');
+        }
     } else {
         flash_set('error', 'Invalid order status.');
     }
@@ -104,7 +156,10 @@ require_once __DIR__ . '/_header.php';
 
                 <div class="order-card-foot">
                     <span class="muted"><?= $order['notes'] ? 'Note: ' . e($order['notes']) : 'No delivery notes' ?></span>
-                    <strong>Total (COD): <?= e(format_bdt((float)$order['total_amount'])) ?></strong>
+                    <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                        <a href="<?= e(url('admin/order-print.php?id=' . (int)$order['id'])) ?>" target="_blank" class="btn btn-sm btn-outline">Print Invoice</a>
+                        <strong>Total (COD): <?= e(format_bdt((float)$order['total_amount'])) ?></strong>
+                    </div>
                 </div>
             </article>
         <?php endforeach; ?>

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Groceries | Astha Grocery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="pv-header"></div>
+<main class="section" style="padding-top:1.35rem;">
+    <div class="container">
+        <nav class="breadcrumb"><a href="demo.html">Home</a> / <a href="shop.html">Categories</a> / <span id="shop-crumb">All Groceries</span></nav>
+
+        <div class="catalog-hero">
+            <div class="catalog-hero-left">
+                <span class="catalog-hero-icon" id="hero-ico">🛒</span>
+                <div>
+                    <h1 id="shop-title">All Groceries</h1>
+                    <p id="shop-sub">Browse fresh, quality-checked groceries with transparent BDT prices and Cash on Delivery.</p>
+                </div>
+            </div>
+            <span class="catalog-count-pill" id="hero-pill">20 Products</span>
+        </div>
+
+        <div class="catalog-pro-layout">
+            <aside class="catalog-sidebar-pro" aria-label="Category and product filters">
+                <button type="button" class="catalog-filter-toggle" id="pv-filter-toggle" aria-expanded="false" aria-controls="pv-sidebar-body">
+                    <span>&#9776; Categories &amp; Filters</span>
+                    <span class="caret-ico">&#9662;</span>
+                </button>
+                <div class="catalog-sidebar-body" id="pv-sidebar-body">
+                    <div class="filter-section">
+                        <h3>Categories</h3>
+                        <ul class="cat-filter-list" id="sb-cats"></ul>
+                    </div>
+                    <div class="filter-section">
+                        <h3>Search</h3>
+                        <input id="f-q" type="search" placeholder="mango, milk, oil...">
+                    </div>
+                    <div class="filter-section">
+                        <h3>Price Range (৳)</h3>
+                        <div class="price-range-row">
+                            <input id="f-min" type="number" min="0" placeholder="Min" aria-label="Minimum price">
+                            <span class="muted">&ndash;</span>
+                            <input id="f-max" type="number" min="1" placeholder="Max" aria-label="Maximum price">
+                        </div>
+                        <div class="price-presets">
+                            <button type="button" class="price-preset-btn" data-pmin="" data-pmax="100">Under ৳100</button>
+                            <button type="button" class="price-preset-btn" data-pmin="100" data-pmax="250">৳100&ndash;৳250</button>
+                            <button type="button" class="price-preset-btn" data-pmin="250" data-pmax="">৳250+</button>
+                        </div>
+                    </div>
+                    <div class="filter-section">
+                        <h3>Availability &amp; Offers</h3>
+                        <label class="checkbox-row"><input type="checkbox" id="f-stock"> In Stock only</label>
+                        <label class="checkbox-row" style="margin-top:0.35rem;"><input type="checkbox" id="f-deal"> Daily Deals / On Sale</label>
+                        <label class="checkbox-row" style="margin-top:0.35rem;"><input type="checkbox" id="f-best"> Best Sellers</label>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-block btn-sm" id="f-reset">Clear All Filters</button>
+                </div>
+            </aside>
+
+            <div>
+                <div class="tab-pills" id="top-cat-pills" style="margin-bottom:0.85rem;"></div>
+
+                <div class="catalog-toolbar">
+                    <span class="muted" id="shop-count" style="font-size:0.86rem;"></span>
+                    <div class="catalog-sort-wrap">
+                        <label for="f-sort">Sort by:</label>
+                        <select id="f-sort">
+                            <option value="featured">Featured</option>
+                            <option value="price_asc">Price: Low to High</option>
+                            <option value="price_desc">Price: High to Low</option>
+                            <option value="discount">Biggest Discount</option>
+                            <option value="name_asc">Name: A to Z</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="active-chips" id="active-chips"></div>
+                <div class="product-grid" id="shop-grid"></div>
+            </div>
+        </div>
+    </div>
+</main>
+<div id="pv-footer"></div>
+<script src="preview-core.js"></script>
+<script>
+(function () {
+    'use strict';
+    const A = window.AsthaPreview;
+    A.renderChrome('shop');
+    const params = new URLSearchParams(window.location.search);
+    const state = {
+        cat: params.get('category') || '',
+        q: params.get('q') || '',
+        min: params.get('min_price') || '',
+        max: params.get('max_price') || '',
+        inStock: params.get('in_stock') === '1',
+        deal: params.get('deal') === '1',
+        best: params.get('best_seller') === '1',
+        sort: params.get('sort') || 'featured',
+    };
+
+    const $ = id => document.getElementById(id);
+    $('f-q').value = state.q;
+    $('f-min').value = state.min;
+    $('f-max').value = state.max;
+    $('f-stock').checked = state.inStock;
+    $('f-deal').checked = state.deal;
+    $('f-best').checked = state.best;
+    $('f-sort').value = state.sort;
+
+    function discRatio(p) {
+        return (p.discount && p.discount < p.price) ? (p.price - p.discount) / p.price : 0;
+    }
+
+    function render() {
+        const countByCat = {};
+        A.products.forEach(p => { countByCat[p.cat] = (countByCat[p.cat] || 0) + 1; });
+
+        $('sb-cats').innerHTML =
+            `<li><a href="#" data-setcat="" class="${!state.cat ? 'active' : ''}"><span>🛒</span><span>All Products</span><span class="cat-filter-count">${A.products.length}</span></a></li>` +
+            A.categories.map(c => `<li><a href="#" data-setcat="${c.slug}" class="${state.cat === c.slug ? 'active' : ''}"><span>${c.emoji}</span><span>${c.name}</span><span class="cat-filter-count">${countByCat[c.slug] || 0}</span></a></li>`).join('');
+
+        $('top-cat-pills').innerHTML =
+            `<button type="button" class="tab-pill ${!state.cat ? 'active' : ''}" data-setcat="">All</button>` +
+            A.categories.map(c => `<button type="button" class="tab-pill ${state.cat === c.slug ? 'active' : ''}" data-setcat="${c.slug}">${c.emoji} ${c.short}</button>`).join('');
+
+        const qLow = state.q.trim().toLowerCase();
+        const minV = state.min !== '' ? Number(state.min) : null;
+        const maxV = state.max !== '' ? Number(state.max) : null;
+
+        let list = A.products.filter(p => {
+            const ep = A.eff(p);
+            if (state.cat && p.cat !== state.cat) return false;
+            if (qLow && !p.name.toLowerCase().includes(qLow) && !p.cat.toLowerCase().includes(qLow)) return false;
+            if (state.inStock && p.stock <= 0) return false;
+            if (state.deal && !(p.deal || p.discount)) return false;
+            if (state.best && !p.best) return false;
+            if (minV !== null && ep < minV) return false;
+            if (maxV !== null && ep > maxV) return false;
+            return true;
+        });
+
+        if (state.sort === 'price_asc') list.sort((a,b) => A.eff(a) - A.eff(b));
+        else if (state.sort === 'price_desc') list.sort((a,b) => A.eff(b) - A.eff(a));
+        else if (state.sort === 'discount') list.sort((a,b) => discRatio(b) - discRatio(a));
+        else if (state.sort === 'name_asc') list.sort((a,b) => a.name.localeCompare(b.name));
+
+        const catObj = A.categories.find(c => c.slug === state.cat);
+        const title = state.q ? `Search: "${state.q}"` : (catObj ? catObj.name : (state.deal ? 'Daily Deals' : (state.best ? 'Best Sellers' : 'All Groceries')));
+        $('hero-ico').textContent = catObj ? catObj.emoji : '🛒';
+        $('shop-title').textContent = title;
+        $('shop-crumb').textContent = title;
+        $('hero-pill').textContent = `${list.length} Product${list.length === 1 ? '' : 's'}`;
+        $('shop-count').innerHTML = list.length ? `Showing <strong>1&ndash;${list.length}</strong> of <strong>${list.length}</strong> items` : '0 items matched';
+
+        const chips = [];
+        if (catObj) chips.push(`<button class="filter-chip" data-clr="cat">${catObj.name} &times;</button>`);
+        if (state.q) chips.push(`<button class="filter-chip" data-clr="q">"${state.q}" &times;</button>`);
+        if (minV !== null) chips.push(`<button class="filter-chip" data-clr="min">Min ৳${minV} &times;</button>`);
+        if (maxV !== null) chips.push(`<button class="filter-chip" data-clr="max">Max ৳${maxV} &times;</button>`);
+        if (state.inStock) chips.push(`<button class="filter-chip" data-clr="inStock">In Stock &times;</button>`);
+        if (state.deal) chips.push(`<button class="filter-chip" data-clr="deal">Deals &times;</button>`);
+        if (state.best) chips.push(`<button class="filter-chip" data-clr="best">Best Sellers &times;</button>`);
+        $('active-chips').innerHTML = chips.length ? chips.join('') + `<button class="filter-chip filter-chip-clear" data-clr="all">Clear all</button>` : '';
+
+        $('shop-grid').innerHTML = list.length
+            ? list.map(p => A.cardHtml(p, state.deal)).join('')
+            : '<div class="empty-state" style="grid-column:1/-1;"><h3>No matching products</h3><p>Try widening your price range or clearing filters.</p></div>';
+    }
+
+    document.addEventListener('click', (e) => {
+        const sc = e.target.closest('[data-setcat]');
+        if (sc) { e.preventDefault(); state.cat = sc.dataset.setcat; render(); return; }
+        const pr = e.target.closest('[data-pmin]');
+        if (pr) { state.min = pr.dataset.pmin; state.max = pr.dataset.pmax; $('f-min').value = state.min; $('f-max').value = state.max; render(); return; }
+        const cl = e.target.closest('[data-clr]');
+        if (cl) {
+            const k = cl.dataset.clr;
+            if (k === 'all') { state.cat=''; state.q=''; state.min=''; state.max=''; state.inStock=false; state.deal=false; state.best=false; }
+            else if (k === 'inStock' || k === 'deal' || k === 'best') state[k] = false;
+            else state[k] = '';
+            $('f-q').value = state.q; $('f-min').value = state.min; $('f-max').value = state.max;
+            $('f-stock').checked = state.inStock; $('f-deal').checked = state.deal; $('f-best').checked = state.best;
+            render();
+        }
+    });
+    $('f-q').oninput = () => { state.q = $('f-q').value; render(); };
+    $('f-min').oninput = () => { state.min = $('f-min').value; render(); };
+    $('f-max').oninput = () => { state.max = $('f-max').value; render(); };
+    $('f-stock').onchange = () => { state.inStock = $('f-stock').checked; render(); };
+    $('f-deal').onchange = () => { state.deal = $('f-deal').checked; render(); };
+    $('f-best').onchange = () => { state.best = $('f-best').checked; render(); };
+    $('f-sort').onchange = () => { state.sort = $('f-sort').value; render(); };
+    $('f-reset').onclick = () => {
+        state.cat=''; state.q=''; state.min=''; state.max=''; state.inStock=false; state.deal=false; state.best=false; state.sort='featured';
+        $('f-q').value=''; $('f-min').value=''; $('f-max').value=''; $('f-stock').checked=false; $('f-deal').checked=false; $('f-best').checked=false; $('f-sort').value='featured';
+        render();
+    };
+    $('pv-filter-toggle').onclick = function () {
+        const b = $('pv-sidebar-body');
+        const open = this.getAttribute('aria-expanded') === 'true';
+        this.setAttribute('aria-expanded', String(!open));
+        b.classList.toggle('open', !open);
+    };
+    render();
+})();
+</script>
+</body>
+</html>

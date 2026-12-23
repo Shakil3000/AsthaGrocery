@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details | Astha Grocery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body class="has-sticky-bar">
+<div id="pv-header"></div>
+<main class="pdp-page" id="pdp-root"></main>
+<div id="pv-footer"></div>
+<script src="preview-core.js"></script>
+<script>
+(function () {
+    'use strict';
+    const A = window.AsthaPreview;
+    A.renderChrome('shop');
+    const slug = new URLSearchParams(window.location.search).get('slug') || 'rajshahi-himsagar-mango';
+    const idx = Math.max(0, A.products.findIndex(x => x.slug === slug));
+    const p = A.products[idx];
+    const prev = idx > 0 ? A.products[idx - 1] : null;
+    const next = idx < A.products.length - 1 ? A.products[idx + 1] : null;
+    const cat = A.categories.find(c => c.slug === p.cat) || { name: 'Grocery', slug: p.cat };
+    const price = A.eff(p);
+    const pct = p.discount ? Math.round(((p.price - p.discount) / p.price) * 100) : 0;
+    const sku = 'AST-' + String(p.id).padStart(4, '0');
+    const inStock = p.stock > 0;
+    const wishIds = new Set(A.getWish().map(x => Number(x.id)));
+    const related = A.products.filter(x => x.id !== p.id).sort((a, b) => (b.cat === p.cat ? 1 : 0) - (a.cat === p.cat ? 1 : 0)).slice(0, 4);
+    const isOrg = p.cat === 'fresh-fruits' || p.cat === 'vegetables';
+    document.title = p.name + ' | Astha Grocery';
+
+    document.getElementById('pdp-root').innerHTML = `
+      <div class="pdp-top-strip">
+        <div class="container pdp-top-strip-inner">
+          <nav class="pdp-breadcrumb" aria-label="Breadcrumb">
+            <a href="demo.html">Home</a><span>/</span>
+            <a href="shop.html?category=${cat.slug}">${cat.name}</a><span>/</span>
+            <span aria-current="page">${p.name}</span>
+          </nav>
+          <div class="pdp-nav-arrows">
+            <a href="${prev ? 'product.html?slug=' + prev.slug : '#'}" class="pdp-nav-arrow ${prev ? '' : 'is-disabled'}" aria-label="Previous product">&lsaquo;</a>
+            <a href="${next ? 'product.html?slug=' + next.slug : '#'}" class="pdp-nav-arrow ${next ? '' : 'is-disabled'}" aria-label="Next product">&rsaquo;</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="container">
+        <section class="pdp-stage">
+          <div class="pdp-media">
+            ${pct > 0 ? `<span class="badge badge-sale">-${pct}%</span>` : (!inStock ? '<span class="badge badge-oos">Out of stock</span>' : (p.best ? '<span class="badge badge-bestseller">Best Seller</span>' : '<span class="badge badge-fresh">Fresh</span>'))}
+            <button type="button" class="wishlist-btn" data-pv-wish="${p.id}" aria-pressed="${wishIds.has(p.id)}" aria-label="Save to wishlist">&#9829;</button>
+            <img src="${A.imgFor(p.slug)}" alt="${p.name}" onerror="this.src='${A.PLACEHOLDER}'">
+          </div>
+
+          <div class="pdp-info">
+            <h1>${p.name}</h1>
+            <div class="pdp-meta-line">
+              <span>SKU: <strong>${sku}</strong></span>
+              <span>&mdash;</span>
+              <span class="${inStock ? 'pdp-stock-ok' : 'pdp-stock-out'}">${inStock ? `In Stock (${p.stock})` : 'Out of Stock'}</span>
+            </div>
+            <div class="pdp-price-line">
+              <span class="pdp-price-main">${A.fmt(price)}</span>
+              ${pct > 0 ? `<span class="pdp-price-old">${A.fmt(p.price)}</span><span class="pdp-save-tag">Save ${pct}%</span>` : ''}
+            </div>
+            <div class="pdp-spec-grid">
+              <div class="pdp-spec-item"><small>Category</small><a href="shop.html?category=${cat.slug}">${cat.name}</a></div>
+              <div class="pdp-spec-item"><small>Pack Size</small><strong>${p.unit}</strong></div>
+              <div class="pdp-spec-item"><small>Freshness</small><strong>${isOrg ? 'Daily Harvest' : 'Quality Checked'}</strong></div>
+              <div class="pdp-spec-item"><small>Origin</small><strong>${p.name.includes('Rajshahi') ? 'Rajshahi, BD' : 'Bangladesh'}</strong></div>
+              <div class="pdp-spec-item"><small>Delivery</small><strong>Same / Next Day</strong></div>
+              <div class="pdp-spec-item"><small>Payment</small><strong>Cash on Delivery</strong></div>
+            </div>
+            <div class="pdp-action-row">
+              <div class="pdp-cart-group">
+                <div class="pdp-qty">
+                  <button type="button" id="q-dec" ${inStock ? '' : 'disabled'}>&minus;</button>
+                  <input id="q-val" type="number" min="1" max="${Math.max(1, p.stock)}" value="1" ${inStock ? '' : 'disabled'}>
+                  <button type="button" id="q-inc" ${inStock ? '' : 'disabled'}>+</button>
+                </div>
+                <button type="button" class="pdp-add-btn" id="pdp-add" ${inStock ? '' : 'disabled'}>${inStock ? 'Add to Cart' : 'Out of Stock'}</button>
+              </div>
+              ${inStock ? '<button type="button" class="pdp-buy-btn" id="pdp-buy">Buy Now</button>' : ''}
+            </div>
+            <div class="pdp-share-row">
+              <span>Share</span>
+              <button type="button" id="pdp-copy">Copy Link</button>
+              <a href="wishlist.html">Wishlist</a>
+              <a href="policies.html?tab=delivery">Delivery Info</a>
+            </div>
+          </div>
+        </section>
+
+        <section class="pdp-info-rows">
+          <div class="pdp-info-row">
+            <h2 class="pdp-info-label">Product Info</h2>
+            <div class="pdp-info-body">
+              <p>Fresh, carefully sourced ${p.name} (${p.unit}) packed cleanly for safe doorstep delivery across Dhaka, Bangladesh. Every order is inspected for freshness before dispatch and supports Cash on Delivery checkout.</p>
+              <a href="shop.html?category=${cat.slug}" class="pdp-text-cta">View more in ${cat.name} &rarr;</a>
+            </div>
+          </div>
+          <div class="pdp-info-row">
+            <h2 class="pdp-info-label">Additional Info</h2>
+            <div class="pdp-spec-grid-4">
+              <div class="pdp-spec-item"><small>SKU Code</small><strong>${sku}</strong></div>
+              <div class="pdp-spec-item"><small>Unit Weight</small><strong>${p.unit}</strong></div>
+              <div class="pdp-spec-item"><small>Natural / Fresh</small><strong>${isOrg ? 'Yes' : 'Quality Checked'}</strong></div>
+              <div class="pdp-spec-item"><small>Return Check</small><strong>On Delivery</strong></div>
+              <div class="pdp-spec-item"><small>Available Stock</small><strong>${p.stock} units</strong></div>
+              <div class="pdp-spec-item"><small>Delivery Fee</small><strong>৳60.00</strong></div>
+              <div class="pdp-spec-item"><small>Free Over</small><strong>৳1,000.00</strong></div>
+              <div class="pdp-spec-item"><small>Sample Rating</small><strong>${p.r.toFixed(1)} / 5 (${p.c})</strong></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="pdp-related">
+          <div class="pdp-related-head">
+            <h2>Related Products</h2>
+            <a href="shop.html?category=${cat.slug}" class="pdp-text-cta">View more in this category</a>
+          </div>
+          <div class="pdp-related-grid">
+            ${related.map(r => `
+              <a href="product.html?slug=${r.slug}" class="pdp-rel-card">
+                <div class="pdp-rel-img"><img src="${A.imgFor(r.slug)}" alt="${r.name}" loading="lazy" onerror="this.src='${A.PLACEHOLDER}'"></div>
+                <span class="pdp-rel-name">${r.name}</span>
+                <span class="pdp-rel-price">${A.fmt(A.eff(r))}</span>
+              </a>
+            `).join('')}
+          </div>
+        </section>
+      </div>
+
+      <div class="mobile-sticky-cta">
+        <div><small class="muted" style="display:block;font-size:0.74rem;">${p.unit}</small><strong>${A.fmt(price)}</strong></div>
+        <button type="button" class="btn btn-primary" id="pdp-add-mob" ${inStock ? '' : 'disabled'}>${inStock ? 'Add to Cart' : 'Out of Stock'}</button>
+      </div>
+    `;
+
+    const qInput = document.getElementById('q-val');
+    const addQty = () => {
+        if (!inStock) return;
+        const q = Math.min(p.stock, Math.max(1, Number(qInput.value || 1)));
+        const c = A.getCart();
+        c[String(p.id)] = Math.min(p.stock, Number(c[String(p.id)] || 0) + q);
+        A.saveCart(c);
+        A.toast(`Added ${q} × ${p.name} to cart.`);
+    };
+    document.getElementById('q-dec')?.addEventListener('click', () => { qInput.value = String(Math.max(1, Number(qInput.value) - 1)); });
+    document.getElementById('q-inc')?.addEventListener('click', () => { qInput.value = String(Math.min(p.stock, Number(qInput.value) + 1)); });
+    document.getElementById('pdp-add')?.addEventListener('click', addQty);
+    document.getElementById('pdp-add-mob')?.addEventListener('click', addQty);
+    document.getElementById('pdp-buy')?.addEventListener('click', () => { addQty(); A.toast('COD checkout runs on PHP + MySQL checkout.php.'); });
+    document.getElementById('pdp-copy')?.addEventListener('click', () => {
+        if (navigator.clipboard) navigator.clipboard.writeText(window.location.href).catch(() => {});
+        A.toast('Product link copied!');
+    });
+})();
+</script>
+</body>
+</html>

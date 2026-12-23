@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In | Astha Grocery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="pv-header"></div>
+<main class="section">
+    <div class="container">
+        <nav class="breadcrumb"><a href="demo.html">Home</a> / <span>Sign In</span></nav>
+        <div class="card auth-card">
+            <h1>Sign In</h1>
+            <p class="muted">Demo UI preview (real authentication runs on PHP + MySQL via <code>login.php</code>).</p>
+            <form id="l-form">
+                <div class="form-group"><label for="le">Email Address</label><input id="le" type="email" value="customer@asthagrocery.local" required></div>
+                <div class="form-group"><label for="lp">Password</label><input id="lp" type="password" value="secret" required></div>
+                <button type="submit" class="btn btn-primary btn-block btn-lg">
+                    <svg class="ag-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    <span>Sign In</span>
+                </button>
+            </form>
+            <p class="auth-switch"><a href="demo.html" class="muted">&larr; Back to Home</a></p>
+        </div>
+    </div>
+</main>
+<div id="pv-footer"></div>
+<script src="preview-core.js"></script>
+<script>
+const A = window.AsthaPreview; A.renderChrome('login');
+document.getElementById('l-form').onsubmit = (e) => { e.preventDefault(); A.toast('Demo sign-in preview! Connect MySQL for real login.'); };
+</script>
+</body>
+</html>

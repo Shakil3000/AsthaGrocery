@@ -9,6 +9,7 @@ require_once __DIR__ . '/config/database.php';
 require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/auth.php';
 require_once __DIR__ . '/includes/cart.php';
+require_once __DIR__ . '/includes/components.php';
 
 if (is_post()) {
     require_csrf();
@@ -57,7 +58,7 @@ $cart = cart_summary();
                 <div class="cart-items-panel">
                     <?php foreach ($cart['items'] as $item): ?>
                         <div class="cart-item">
-                            <img src="<?= e(product_image($item['image_url'])) ?>" alt="<?= e($item['name']) ?>" class="cart-item-img">
+                            <img src="<?= e(theme_product_image($item)) ?>" alt="<?= e($item['name']) ?>" class="cart-item-img">
                             <div class="cart-item-info">
                                 <h3><a href="<?= e(url('product.php?slug=' . urlencode($item['slug']))) ?>"><?= e($item['name']) ?></a></h3>
                                 <p class="muted"><?= e($item['unit']) ?> &middot; <?= e(format_bdt($item['unit_price'])) ?> each</p>

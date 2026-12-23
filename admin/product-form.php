@@ -76,6 +76,19 @@ if (is_post()) {
         $errors[] = 'Stock quantity cannot be negative.';
     }
 
+    // Validate optional manual image_url scheme
+    if (empty($errors) && $product['image_url'] !== '') {
+        $rawImgUrl = $product['image_url'];
+        $isHttp = preg_match('#^https?://#i', $rawImgUrl) === 1;
+        $isSafeRelative = preg_match('#^[a-zA-Z0-9_./-]+$#', $rawImgUrl) === 1 && strpos($rawImgUrl, '..') === false;
+        if (!$isHttp && !$isSafeRelative) {
+            $errors[] = 'Image URL must be an http(s) URL or a valid relative asset path.';
+        }
+    }
+
+    // Track previous local image so we can clean it up if replaced
+    $previousImage = $editing ? (string)($row['image_url'] ?? '') : '';
+
     // Optional secure image file upload
     if (empty($errors) && !empty($_FILES['image_file']['name']) && $_FILES['image_file']['error'] === UPLOAD_ERR_OK) {
         $tmpPath = $_FILES['image_file']['tmp_name'];
@@ -143,6 +156,16 @@ if (is_post()) {
                  WHERE id = :id'
             );
             $stmt->execute($payload);
+            if (
+                $previousImage !== ''
+                && $previousImage !== $payload['image_url']
+                && strpos($previousImage, 'assets/images/products/') === 0
+            ) {
+                $oldPath = APP_ROOT . '/' . $previousImage;
+                if (is_file($oldPath)) {
+                    @unlink($oldPath);
+                }
+            }
             flash_set('success', 'Product updated successfully.');
         } else {
             $stmt = db()->prepare(

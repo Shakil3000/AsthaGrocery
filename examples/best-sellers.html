@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Best Sellers | Astha Grocery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="pv-header"></div>
+<main class="section">
+    <div class="container">
+        <nav class="breadcrumb"><a href="demo.html">Home</a> / <span>Best Sellers</span></nav>
+        <div class="section-head">
+            <div><h1>Best Selling Groceries</h1><p class="muted" style="margin:0.2rem 0 0;">Most popular fresh items ordered daily across Dhaka.</p></div>
+            <a href="deals.html" class="btn btn-outline btn-sm">Daily Deals &rarr;</a>
+        </div>
+        <div class="product-grid" id="best-grid"></div>
+    </div>
+</main>
+<div id="pv-footer"></div>
+<script src="preview-core.js"></script>
+<script>
+const A = window.AsthaPreview;
+A.renderChrome('best');
+document.getElementById('best-grid').innerHTML = A.products.filter(p => p.best).map(p => A.cardHtml(p, false)).join('');
+</script>
+</body>
+</html>

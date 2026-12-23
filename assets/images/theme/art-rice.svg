@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="64%"><stop offset="0%" stop-color="#fff"/><stop offset="100%" stop-color="#fdf6e7"/></radialGradient>
+    <linearGradient id="bag" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fef3c7"/><stop offset="55%" stop-color="#f5d08a"/><stop offset="100%" stop-color="#c9933c"/></linearGradient>
+    <linearGradient id="lbl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#15803d"/><stop offset="100%" stop-color="#0a3f23"/></linearGradient>
+    <radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0%" stop-color="#3f2d0f" stop-opacity=".25"/><stop offset="100%" stop-color="#3f2d0f" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <ellipse cx="200" cy="240" rx="112" ry="18" fill="url(#sh)"/>
+  <path d="M138 92h124l14 134c1 10-7 18-17 18H141c-10 0-18-8-17-18l14-134Z" fill="url(#bag)" stroke="#b47e2b" stroke-width="2"/>
+  <path d="M138 92h124l-8-22c-3-8-10-12-18-12h-72c-8 0-15 4-18 12l-8 22Z" fill="#e6ba6c" stroke="#b47e2b" stroke-width="2"/>
+  <rect x="166" y="70" width="68" height="10" rx="5" fill="#9a6820"/>
+  <rect x="148" y="122" width="104" height="72" rx="12" fill="url(#lbl)"/>
+  <path d="M200 135c-12 10-18 22-18 34h36c0-12-6-24-18-34Z" fill="#fde68a"/>
+  <path d="M200 138v28" stroke="#0a3f23" stroke-width="2"/>
+  <ellipse cx="268" cy="218" rx="46" ry="16" fill="#fffdf5" stroke="#d4b986" stroke-width="2"/>
+  <path d="M234 218c6-16 62-16 68 0" fill="#fff"/>
+  <g fill="#f5e6c8">
+    <ellipse cx="255" cy="214" rx="5" ry="2.2" transform="rotate(-12 255 214)"/>
+    <ellipse cx="272" cy="212" rx="5" ry="2.2" transform="rotate(15 272 212)"/>
+    <ellipse cx="284" cy="217" rx="5" ry="2.2" transform="rotate(-8 284 217)"/>
+    <ellipse cx="263" cy="220" rx="5" ry="2.2" transform="rotate(10 263 220)"/>
+  </g>
+</svg>

@@ -1,0 +1,97 @@
+================================================================================
+ASTHA GROCERY — MASTER PAGE, SUB-PAGE, MENU & ROUTING SPEC (page.txt)
+Project: Astha Grocery (CSE 3210, Varendra University)
+Updated: 23 December 2026
+================================================================================
+
+[A] ROOT PHP APPLICATION ROUTES (Apache/XAMPP or `php -S 127.0.0.1:8000`)
+--------------------------------------------------------------------------------
+  HEADER ROW 1 (includes/header.php)
+    Logo (Astha grocery.com)  -> index.php
+    Search Form               -> products.php?q=<query>
+    Live Search JSON API      -> api/search.php?q=<query>
+    Wishlist Icon Button      -> wishlist.php   (full saved page; drawer optional)
+    Track Order Icon Link     -> track-order.php (guests see lookup; users -> orders.php)
+    Login / Account Icon Link -> account.php    (redirect: admin -> admin/index.php,
+                                                           customer -> orders.php,
+                                                           guest -> login.php)
+    Logout (POST + CSRF)      -> logout.php     (destroys session -> index.php)
+    Cart Icon Link            -> cart.php
+
+  HEADER ROW 2 — DARK SUB-NAV MENU (hero-subnav on Home, header-subnav on inner pages)
+    Home                      -> index.php
+    Shop                      -> products.php
+    Deals                     -> deals.php
+    Best Sellers              -> best-sellers.php
+    About Us                  -> about.php
+    Contact                   -> contact.php
+    Policies                  -> policy.php
+    Delivery Area Button      -> #location-modal (localStorage)
+    Support Hotline           -> contact.php    (+880 1700-000000)
+
+  LEFT SIDEBAR — SHOP BY CATEGORIES (Home Hero & Inner Dropdown)
+    Category Directory        -> category.php   (hub page showing all 8 categories)
+    Fresh Fruits              -> category.php?slug=fresh-fruits  -> 302 products.php?category=fresh-fruits
+    Vegetables                -> category.php?slug=vegetables    -> 302 products.php?category=vegetables
+    Dairy & Eggs              -> category.php?slug=dairy-eggs    -> 302 products.php?category=dairy-eggs
+    Rice, Dal & Oil           -> category.php?slug=rice-dal-oil  -> 302 products.php?category=rice-dal-oil
+    Spices & Pantry           -> category.php?slug=spices-pantry -> 302 products.php?category=spices-pantry
+    Snacks & Drinks           -> category.php?slug=snacks-drinks -> 302 products.php?category=snacks-drinks
+    Household Care            -> category.php?slug=household-care-> 302 products.php?category=household-care
+    Meat & Fish               -> category.php?slug=meat-fish     -> 302 products.php?category=meat-fish
+    --- Quick Links ---
+    Top Offers                -> deals.php
+    Best Sellers              -> best-sellers.php
+
+  POLICIES HUB & SEPARATE POLICY SUB-PAGES
+    Policies Hub              -> policy.php
+    Privacy Policy            -> privacy-policy.php  (legacy policy.php?tab=privacy  -> 302)
+    Terms & Conditions        -> terms.php           (legacy policy.php?tab=terms    -> 302)
+    Return & Refund Policy    -> return-policy.php   (legacy policy.php?tab=returns  -> 302)
+    Delivery Policy           -> delivery-policy.php (legacy policy.php?tab=delivery -> 302)
+
+  COMMERCE & AUTH SUB-PAGES
+    Product Detail            -> product.php?slug=<slug>  (or ?id=<id>)
+    Shopping Cart             -> cart.php                 (GET / POST + CSRF)
+    AJAX Cart JSON API        -> api/cart.php             (POST + CSRF)
+    Checkout (COD)            -> checkout.php             (require_login + SQL txn)
+    Order Success             -> order-success.php?order=<number>
+    Order History             -> orders.php               (require_login)
+    Sign In                   -> login.php
+    Create Account            -> register.php
+    Sign Out                  -> logout.php
+    Not Found Error           -> 404.php
+
+  ADMIN PANEL (require_admin() guard)
+    Dashboard                 -> admin/index.php
+    Products List             -> admin/products.php
+    Add / Edit Product        -> admin/product-form.php[?id=<id>]
+    Categories CRUD           -> admin/categories.php
+    Orders Management         -> admin/orders.php[?status=<status>]
+
+[B] STANDALONE STATIC PREVIEW ROUTES (examples/ — works WITHOUT MySQL)
+--------------------------------------------------------------------------------
+    Home (Hero + Slider)      -> examples/demo.html
+    Shop / Category Filter    -> examples/shop.html[?category=<slug>&q=<term>]
+    Product Detail (Editorial)-> examples/product.html?slug=<slug>
+    Daily Deals               -> examples/deals.html
+    Best Sellers              -> examples/best-sellers.html
+    About Us                  -> examples/about.html
+    Contact                   -> examples/contact.html
+    Policies (4 tabs)         -> examples/policies.html[?tab=privacy|terms|returns|delivery]
+    Wishlist (localStorage)   -> examples/wishlist.html
+    Cart & Demo COD Checkout  -> examples/cart.html
+    Track Order (Demo lookup) -> examples/track-order.html
+    Login (UI Preview)        -> examples/login.html
+    Shared State/Catalog JS   -> examples/preview-data.js
+
+[C] REDIRECT RULES IMPLEMENTED
+--------------------------------------------------------------------------------
+    account.php               -> admin -> admin/index.php | user -> orders.php | guest -> login.php
+    track-order.php           -> logged-in -> orders.php | guest -> lookup/login page
+    category.php?slug=<s>     -> 302 products.php?category=<s>
+    policy.php?tab=privacy    -> 302 privacy-policy.php
+    policy.php?tab=terms      -> 302 terms.php
+    policy.php?tab=returns    -> 302 return-policy.php
+    policy.php?tab=delivery   -> 302 delivery-policy.php
+================================================================================

@@ -1,6 +1,6 @@
 <?php
 /**
- * Astha Grocery - Customer Order History Page
+ * Astha Grocery - Customer Order History Page (with Self-Service Pending Order Cancellation)
  */
 
 declare(strict_types=1);
@@ -10,6 +10,54 @@ require_once __DIR__ . '/includes/helpers.php';
 require_once __DIR__ . '/includes/auth.php';
 
 $user = require_login('orders.php');
+
+if (is_post()) {
+    require_csrf();
+    $action = (string)($_POST['action'] ?? '');
+    $orderId = (int)($_POST['order_id'] ?? 0);
+
+    if ($action === 'cancel' && $orderId > 0) {
+        $pdo = db();
+        try {
+            $pdo->beginTransaction();
+
+            $chk = $pdo->prepare('SELECT status FROM orders WHERE id = :id AND user_id = :uid FOR UPDATE');
+            $chk->execute(['id' => $orderId, 'uid' => (int)$user['id']]);
+            $currentStatus = $chk->fetchColumn();
+
+            if ($currentStatus === false) {
+                $pdo->rollBack();
+                flash_set('error', 'Order not found.');
+            } elseif ($currentStatus !== 'pending') {
+                $pdo->rollBack();
+                flash_set('error', 'Only pending orders can be cancelled online. Please contact support for assistance.');
+            } else {
+                $upd = $pdo->prepare("UPDATE orders SET status = 'cancelled' WHERE id = :id AND user_id = :uid");
+                $upd->execute(['id' => $orderId, 'uid' => (int)$user['id']]);
+
+                $itemsStmt = $pdo->prepare('SELECT product_id, quantity FROM order_items WHERE order_id = :oid AND product_id IS NOT NULL');
+                $itemsStmt->execute(['oid' => $orderId]);
+                $restoreStmt = $pdo->prepare('UPDATE products SET stock_qty = stock_qty + :qty WHERE id = :pid');
+                foreach ($itemsStmt->fetchAll() as $item) {
+                    $restoreStmt->execute([
+                        'qty' => (int)$item['quantity'],
+                        'pid' => (int)$item['product_id'],
+                    ]);
+                }
+
+                $pdo->commit();
+                flash_set('success', 'Your order has been cancelled and reserved stock has been released.');
+            }
+        } catch (Throwable $ex) {
+            if ($pdo->inTransaction()) {
+                $pdo->rollBack();
+            }
+            error_log('Customer order cancel failed: ' . $ex->getMessage());
+            flash_set('error', 'Could not cancel this order right now. Please try again.');
+        }
+    }
+    redirect('orders.php');
+}
 
 $stmt = db()->prepare('SELECT * FROM orders WHERE user_id = :uid ORDER BY created_at DESC');
 $stmt->execute(['uid' => (int)$user['id']]);
@@ -35,7 +83,10 @@ require_once __DIR__ . '/includes/header.php';
     <div class="container">
         <div class="section-head">
             <h1>My Orders</h1>
-            <a href="<?= e(url('products.php')) ?>" class="section-link">Shop again &rarr;</a>
+            <div style="display:flex;gap:0.65rem;align-items:center;flex-wrap:wrap;">
+                <a href="<?= e(url('profile.php')) ?>" class="btn btn-outline btn-sm"><?= icon('user', 15) ?> <span>My Profile</span></a>
+                <a href="<?= e(url('products.php')) ?>" class="section-link">Shop again &rarr;</a>
+            </div>
         </div>
 
         <?php if (empty($orders)): ?>
@@ -69,7 +120,17 @@ require_once __DIR__ . '/includes/header.php';
 
                         <div class="order-card-foot">
                             <span class="muted">Address: <?= e($order['delivery_address']) ?></span>
-                            <strong>Total (COD): <?= e(format_bdt((float)$order['total_amount'])) ?></strong>
+                            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+                                <?php if ($order['status'] === 'pending'): ?>
+                                    <form action="<?= e(url('orders.php')) ?>" method="post" class="inline-form">
+                                        <?= csrf_field() ?>
+                                        <input type="hidden" name="action" value="cancel">
+                                        <input type="hidden" name="order_id" value="<?= (int)$order['id'] ?>">
+                                        <button type="submit" class="btn btn-sm btn-danger-outline" data-confirm="Cancel order <?= e($order['order_number']) ?>?">Cancel Order</button>
+                                    </form>
+                                <?php endif; ?>
+                                <strong>Total (COD): <?= e(format_bdt((float)$order['total_amount'])) ?></strong>
+                            </div>
                         </div>
                     </article>
                 <?php endforeach; ?>

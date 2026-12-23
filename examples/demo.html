@@ -3,454 +3,638 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Astha Grocery — Live Interactive Demo</title>
+    <title>Astha Grocery — Live Storefront Preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css">
     <style>
-        .demo-banner {
-            background: #fef3c7;
-            border-bottom: 1px solid #fcd34d;
-            color: #78350f;
-            font-size: 0.85rem;
-            padding: 0.45rem 0;
-        }
-        .demo-banner .container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 0.5rem;
-            align-items: center;
-        }
-        .filter-pills {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.45rem;
-            margin-bottom: 1.1rem;
-        }
-        .pill-btn {
-            padding: 0.4rem 0.8rem;
-            border-radius: 999px;
-            border: 1px solid var(--color-border);
-            background: #fff;
-            color: var(--color-text);
-            font-size: 0.85rem;
-            font-weight: 600;
-            cursor: pointer;
-        }
-        .pill-btn.active {
-            background: var(--color-primary);
-            border-color: var(--color-primary);
-            color: #fff;
-        }
-        .toolbar-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 1rem;
-        }
-        .toolbar-row select { width: auto; }
-        .cart-modal-backdrop {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.45);
-            z-index: 400;
-            display: none;
-            justify-content: flex-end;
-        }
-        .cart-modal-backdrop.open { display: flex; }
-        .cart-drawer {
-            width: min(100%, 420px);
-            background: #fff;
-            height: 100%;
-            display: flex;
-            flex-direction: column;
-            box-shadow: var(--shadow-md);
-        }
-        .cart-drawer-head, .cart-drawer-foot {
-            padding: 1rem 1.25rem;
-            border-bottom: 1px solid var(--color-border);
-        }
-        .cart-drawer-foot { border-bottom: 0; border-top: 1px solid var(--color-border); }
-        .cart-drawer-head { display: flex; justify-content: space-between; align-items: center; }
-        .cart-drawer-head h2 { margin: 0; font-size: 1.2rem; }
-        .cart-drawer-body { flex: 1; overflow-y: auto; padding: 1rem 1.25rem; display: grid; gap: 0.75rem; align-content: start; }
-        .drawer-item {
-            display: grid;
-            grid-template-columns: 1fr auto;
-            gap: 0.4rem 0.75rem;
-            border-bottom: 1px solid var(--color-border);
-            padding-bottom: 0.7rem;
-        }
-        .drawer-item-controls { display: flex; align-items: center; gap: 0.4rem; }
-        .qty-btn {
-            width: 28px; height: 28px; border: 1px solid var(--color-border);
-            background: #f8fafc; border-radius: 6px; font-weight: 700; cursor: pointer;
-        }
-        .checkout-fields { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
+        .demo-banner { background:#fef3c7; border-bottom:1px solid #fcd34d; color:#78350f; font-size:0.82rem; padding:0.4rem 0; }
+        .demo-banner .container { display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; }
+        .drawer-item { display:grid; grid-template-columns:1fr auto; gap:0.35rem 0.75rem; border-bottom:1px solid var(--color-border); padding-bottom:0.65rem; }
+        .qty-btn { width:28px; height:28px; border:1px solid var(--color-border); background:#f8faf9; border-radius:6px; font-weight:700; cursor:pointer; }
     </style>
 </head>
 <body>
 <div class="demo-banner">
     <div class="container">
-        <span><strong>Interactive Preview Mode:</strong> Uses the real <code>seed.sql</code> catalog in-browser (no MySQL required).</span>
-        <span>Connect MySQL for real login, DB cart &amp; admin panel.</span>
+        <span><strong>Live UI Preview:</strong> Full 11-section design running in-browser with the real <code>seed.sql</code> catalog (no MySQL needed).</span>
+        <span>PHP + MySQL storefront shares the exact same CSS &amp; theme assets.</span>
     </div>
 </div>
 
-<div class="topbar">
-    <div class="container topbar-inner">
-        <span>Free delivery on orders over ৳1,000.00</span>
-        <span>Cash on Delivery available</span>
-    </div>
-</div>
-
-<header class="site-header">
-    <div class="container header-inner">
-        <a href="#top" class="brand">
-            <span class="brand-mark" aria-hidden="true">A</span>
-            <span class="brand-text">Astha<span>Grocery</span></span>
+<header class="site-header site-header-ref">
+    <div class="container header-top">
+        <a href="#top" class="brand" aria-label="Astha Grocery home">
+            <span class="brand-leaf">
+                <svg class="ag-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 4 13C4 6 12 3 20 3c0 8-3 16-9 17Z"/><path d="M4 20c3-4 6.5-7 11-10"/></svg>
+            </span>
+            <span class="brand-wordmark"><strong>Astha</strong><small>grocery.com</small></span>
         </a>
 
-        <form class="header-search" id="search-form" role="search">
-            <label for="demo-search" class="sr-only">Search groceries</label>
-            <input id="demo-search" type="search" placeholder="Search rice, mango, milk, oil..." autocomplete="off">
-            <button type="submit">Search</button>
+        <form class="header-search header-search-ref" action="shop.html" method="get" role="search">
+            <label for="demo-search" class="sr-only">Search fresh groceries</label>
+            <span class="search-prefix-icon" aria-hidden="true">
+                <svg class="ag-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </span>
+            <input id="demo-search" type="search" name="q" placeholder="Search for fresh groceries, fruits, staples and more..." autocomplete="off">
+            <button type="submit" aria-label="Search">
+                <svg class="ag-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </button>
         </form>
 
         <div class="header-actions">
-            <button type="button" class="icon-btn cart-link" id="open-cart-btn">
+            <a href="wishlist.html" class="header-util" aria-label="Wishlist">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 5.6a5.5 5.5 0 0 0-7.8 0L12 6.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 22l7.7-7.5 1.1-1.1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+                <span>Wishlist</span>
+                <span class="util-badge util-badge-heart" id="wish-badge">0</span>
+            </a>
+            <a href="track-order.html" class="header-util header-util-desktop" aria-label="Track Order">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Z"/><path d="M3 7.5 12 12l9-4.5M12 12v9"/></svg>
+                <span>Track Order</span>
+            </a>
+            <button type="button" class="header-util" id="open-cart-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.5h7.9a2 2 0 0 0 2-1.6L21 7H6"/></svg>
                 <span>Cart</span>
-                <span class="cart-badge" id="demo-cart-badge">0</span>
+                <span class="util-badge util-badge-dark" id="cart-badge">0</span>
             </button>
+            <a href="login.html" class="header-util" aria-label="Sign in">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                <span>Login</span>
+            </a>
         </div>
     </div>
+
 </header>
 
 <main id="top">
-    <section class="hero">
-        <div class="container hero-inner">
-            <div class="hero-copy">
-                <span class="eyebrow">Local &middot; Affordable &middot; Fast Delivery</span>
-                <h1>Fresh groceries delivered to your doorstep</h1>
-                <p>Try searching, filtering categories, viewing daily deals, adding items to your cart, and placing a sample Cash on Delivery order right here.</p>
-                <div class="hero-actions">
-                    <a href="#catalog" class="btn btn-primary btn-lg">Shop Catalog</a>
-                    <button type="button" class="btn btn-outline btn-lg" id="hero-deals-btn">Daily Deals</button>
-                </div>
-            </div>
-            <div class="hero-highlights">
-                <div class="highlight-card">
-                    <strong>20 Sample Items</strong>
-                    <span>8 Bangladeshi categories</span>
-                </div>
-                <div class="highlight-card">
-                    <strong>Free Delivery</strong>
-                    <span>Orders over ৳1,000</span>
-                </div>
-                <div class="highlight-card">
-                    <strong>Cash on Delivery</strong>
-                    <span>Instant demo checkout</span>
+    <!-- 1. Reference Layer: Floating Left Category Sidebar + Flush Dark Sub-Nav & 5-Slide Hero -->
+    <section class="hero-stage">
+        <div class="container">
+            <div class="hero-layout">
+                <aside class="hero-sidebar" aria-label="Shop by categories">
+                    <button type="button" class="hero-sidebar-toggle" id="demo-sidebar-toggle" aria-expanded="false" aria-controls="demo-sidebar-panel">
+                        <span class="hero-sidebar-toggle-left">&#9776; <span>Shop by Categories</span></span>
+                        <span class="hero-sidebar-caret">&#9662;</span>
+                    </button>
+                    <div class="hero-sidebar-panel" id="demo-sidebar-panel">
+                        <ul class="sidebar-cat-list" id="demo-sidebar-cats"></ul>
+                        <hr class="sidebar-divider">
+                        <ul class="sidebar-cat-list sidebar-quick-links">
+                            <li><a href="deals.html"><span class="sidebar-quick-icon">&#127991;</span><span>Top Offers</span><span class="sidebar-cat-arrow">&rsaquo;</span></a></li>
+                            <li><a href="best-sellers.html"><span class="sidebar-quick-icon">&#128293;</span><span>Best Sellers</span><span class="sidebar-cat-arrow">&rsaquo;</span></a></li>
+                        </ul>
+                    </div>
+                </aside>
+
+                <div class="hero-main-col">
+                    <div class="hero-subnav" aria-label="Featured navigation">
+                        <nav class="subnav-links" aria-label="Primary navigation">
+                            <a href="demo.html" class="active">Home</a>
+                            <a href="shop.html">Shop</a>
+                            <a href="deals.html">Deals</a>
+                            <a href="best-sellers.html">Best Sellers</a>
+                            <a href="about.html">About Us</a>
+                            <a href="contact.html">Contact</a>
+                            <a href="policies.html">Policies</a>
+                        </nav>
+                        <div class="subnav-right">
+                            <button type="button" class="subnav-deliver" id="open-loc-btn">
+                                <span>&#128205;</span>
+                                <span id="loc-text">Dhaka</span>
+                            </button>
+                            <a href="#footer" class="subnav-support">
+                                <svg class="ag-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1a1 1 0 0 1-1-1v-4a1 1 0 0 1 1-1h3v4ZM3 15a2 2 0 0 0 2 2h1a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H3v4Z"/><path d="M18 17v1a3 3 0 0 1-3 3h-2"/></svg>
+                                <span>Support: +880 1700-000000</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="hero-slider" id="demo-hero-slider" role="region" aria-roledescription="carousel" aria-label="Featured grocery offers" tabindex="0">
+                        <div class="hero-slides" id="demo-hero-slides">
+                            <article class="hero-slide hero-slide-theme-green active" data-ds role="group" aria-roledescription="slide" aria-label="Slide 1 of 5" aria-hidden="false">
+                                <img src="../assets/images/theme/hero-basket.jpg" alt="" class="hero-slide-img" fetchpriority="high">
+                                <div class="hero-slide-scrim"></div>
+                                <div class="hero-slide-content">
+                                    <span class="hero-slide-eyebrow">Fresh &bull; Healthy &bull; Natural</span>
+                                    <h1>Fresh Groceries Delivered to Your Doorstep</h1>
+                                    <p>Shop fresh fruits, vegetables, dairy, and pantry staples across Dhaka with simple Cash on Delivery.</p>
+                                    <a href="shop.html" class="btn btn-cream btn-lg">Shop Now &rarr;</a>
+                                </div>
+                            </article>
+                            <article class="hero-slide hero-slide-theme-green" data-ds role="group" aria-roledescription="slide" aria-label="Slide 2 of 5" aria-hidden="true">
+                                <img src="../assets/images/theme/promo-fruits.jpg" alt="" class="hero-slide-img" loading="lazy">
+                                <div class="hero-slide-scrim"></div>
+                                <div class="hero-slide-content">
+                                    <span class="hero-slide-eyebrow">Seasonal Picks</span>
+                                    <h2>Fresh Fruits &mdash; Up to 30% Off</h2>
+                                    <p>Hand-picked sweet Rajshahi mangoes, ripe bananas, and crisp apples delivered farm fresh.</p>
+                                    <a href="shop.html?category=fresh-fruits" class="btn btn-cream btn-lg" tabindex="-1">Shop Fruits &rarr;</a>
+                                </div>
+                            </article>
+                            <article class="hero-slide hero-slide-theme-orange" data-ds role="group" aria-roledescription="slide" aria-label="Slide 3 of 5" aria-hidden="true">
+                                <img src="../assets/images/theme/promo-essentials.jpg" alt="" class="hero-slide-img" loading="lazy">
+                                <div class="hero-slide-scrim"></div>
+                                <div class="hero-slide-content">
+                                    <span class="hero-slide-eyebrow">Everyday Value</span>
+                                    <h2>Daily Kitchen Staples, Better Prices</h2>
+                                    <p>Stock up on Miniket rice, Deshi mosur dal, cooking oil, sugar, and pure spices for the whole family.</p>
+                                    <a href="shop.html?category=rice-dal-oil" class="btn btn-cream btn-lg" tabindex="-1">Shop Staples &rarr;</a>
+                                </div>
+                            </article>
+                            <article class="hero-slide hero-slide-theme-teal" data-ds role="group" aria-roledescription="slide" aria-label="Slide 4 of 5" aria-hidden="true">
+                                <img src="../assets/images/theme/promo-organic.jpg" alt="" class="hero-slide-img" loading="lazy">
+                                <div class="hero-slide-scrim"></div>
+                                <div class="hero-slide-content">
+                                    <span class="hero-slide-eyebrow">Farm to Table</span>
+                                    <h2>Organic Produce &mdash; Pure &amp; Natural</h2>
+                                    <p>Crisp green vegetables and clean everyday essentials carefully packed for lasting freshness.</p>
+                                    <a href="shop.html?category=vegetables" class="btn btn-cream btn-lg" tabindex="-1">Shop Organic &rarr;</a>
+                                </div>
+                            </article>
+                            <article class="hero-slide hero-slide-theme-green" data-ds role="group" aria-roledescription="slide" aria-label="Slide 5 of 5" aria-hidden="true">
+                                <img src="../assets/images/theme/daily-deals-strip.jpg" alt="" class="hero-slide-img" loading="lazy">
+                                <div class="hero-slide-scrim"></div>
+                                <div class="hero-slide-content">
+                                    <span class="hero-slide-eyebrow">Limited Time</span>
+                                    <h2>Daily Fresh Deals &mdash; Up to 50% Off</h2>
+                                    <p>Grab today&rsquo;s biggest grocery savings before the midnight countdown ends.</p>
+                                    <a href="deals.html" class="btn btn-cream btn-lg" tabindex="-1">View Deals &rarr;</a>
+                                </div>
+                            </article>
+                        </div>
+
+                        <button type="button" class="hero-arrow hero-arrow-prev" id="demo-hero-prev" aria-label="Previous slide">&lsaquo;</button>
+                        <button type="button" class="hero-arrow hero-arrow-next" id="demo-hero-next" aria-label="Next slide">&rsaquo;</button>
+
+                        <div class="hero-dots" role="group" aria-label="Choose hero slide">
+                            <button type="button" class="hero-dot" data-dd="0" aria-label="Go to slide 1" aria-current="true"></button>
+                            <button type="button" class="hero-dot" data-dd="1" aria-label="Go to slide 2" aria-current="false"></button>
+                            <button type="button" class="hero-dot" data-dd="2" aria-label="Go to slide 3" aria-current="false"></button>
+                            <button type="button" class="hero-dot" data-dd="3" aria-label="Go to slide 4" aria-current="false"></button>
+                            <button type="button" class="hero-dot" data-dd="4" aria-label="Go to slide 5" aria-current="false"></button>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
     </section>
 
-    <section class="section" id="catalog">
+    <section class="trust-band" aria-label="Store guarantees">
+        <div class="container">
+            <div class="trust-strip trust-strip-shell">
+                <div class="trust-item">
+                    <span class="trust-icon-2d">
+                        <svg viewBox="0 0 48 48" width="28" height="28" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="18" fill="#DCFCE7"/><path d="M16 33c0-10 7-19 20-20-1 13-9 20-20 20Z" fill="#1E8E3E"/><path d="M15 34c4-5 9-9 16-14" stroke="#ECFDF5" stroke-width="2.4" stroke-linecap="round"/><circle cx="33" cy="14" r="2.2" fill="#FDE68A"/></svg>
+                    </span>
+                    <span class="trust-item-copy"><strong>100% Fresh Products</strong><small>Farm-picked daily</small></span>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon-2d">
+                        <svg viewBox="0 0 48 48" width="28" height="28" fill="none" aria-hidden="true"><rect x="6" y="15" width="22" height="17" rx="3" fill="#0E5A32"/><path d="M28 20h7l6 6v6H28V20Z" fill="#1E8E3E"/><path d="M31 23h4l3.5 3.5V28H31v-5Z" fill="#DCFCE7"/><rect x="9" y="19" width="10" height="3" rx="1.5" fill="#FDE68A"/><circle cx="15" cy="34" r="4.5" fill="#0F291E"/><circle cx="15" cy="34" r="2" fill="#FFFFFF"/><circle cx="34" cy="34" r="4.5" fill="#0F291E"/><circle cx="34" cy="34" r="2" fill="#FFFFFF"/></svg>
+                    </span>
+                    <span class="trust-item-copy"><strong>Fast &amp; Reliable Delivery</strong><small>Same / next day Dhaka</small></span>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon-2d">
+                        <svg viewBox="0 0 48 48" width="28" height="28" fill="none" aria-hidden="true"><path d="M24 6 9 12v11c0 9.5 6.4 16.3 15 19 8.6-2.7 15-9.5 15-19V12L24 6Z" fill="#0E5A32"/><path d="M24 10 13 14.5v8.3c0 7.1 4.6 12.2 11 14.3 6.4-2.1 11-7.2 11-14.3v-8.3L24 10Z" fill="#1E8E3E"/><circle cx="24" cy="24" r="7.5" fill="#F58216"/><path d="m20.5 24 2.4 2.5 5-5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span class="trust-item-copy"><strong>Secure COD Checkout</strong><small>Pay cash on delivery</small></span>
+                </div>
+                <div class="trust-item">
+                    <span class="trust-icon-2d">
+                        <svg viewBox="0 0 48 48" width="28" height="28" fill="none" aria-hidden="true"><rect x="12" y="14" width="24" height="21" rx="4" fill="#0E5A32"/><path d="M12 20h24v3H12z" fill="#1E8E3E"/><path d="M21 14v9l3-2 3 2v-9" fill="#FDE68A"/><path d="M11 14a16 16 0 0 1 25-2" stroke="#F58216" stroke-width="2.6" stroke-linecap="round"/><path d="M36 7v6h-6" stroke="#F58216" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M37 34a16 16 0 0 1-25 2" stroke="#1E8E3E" stroke-width="2.6" stroke-linecap="round"/><path d="M12 41v-6h6" stroke="#1E8E3E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </span>
+                    <span class="trust-item-copy"><strong>Easy Returns</strong><small>Check fresh on arrival</small></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Shop by Category (2D Vector Icons + Live Counts) -->
+    <section class="section" id="categories">
+        <div class="container">
+            <div class="section-head-rich">
+                <div>
+                    <h2>Shop by Category</h2>
+                    <p>Explore 8 farm-fresh grocery departments delivered across Dhaka</p>
+                </div>
+                <a href="shop.html" class="btn-section-pill">View All Categories &rarr;</a>
+            </div>
+            <div class="category-grid" id="cat-grid"></div>
+        </div>
+    </section>
+
+    <!-- 3. 3-Col Promo Banners -->
+    <section class="section-tight">
+        <div class="container">
+            <div class="promo-grid-3">
+                <article class="promo-card promo-fruits">
+                    <img src="../assets/images/theme/promo-fruits.jpg" alt="" loading="lazy">
+                    <div class="promo-copy"><h3>Fresh Fruits<br>Up to 30% Off</h3><a href="shop.html?category=fresh-fruits" class="btn btn-white btn-sm btn-pill">Shop Now &rarr;</a></div>
+                </article>
+                <article class="promo-card promo-essentials">
+                    <img src="../assets/images/theme/promo-essentials.jpg" alt="" loading="lazy" onerror="this.remove()">
+                    <div class="promo-copy"><h3>Daily Essentials<br>Better Prices Every Day</h3><a href="shop.html?category=rice-dal-oil" class="btn btn-white btn-sm btn-pill">Shop Now &rarr;</a></div>
+                </article>
+                <article class="promo-card promo-organic">
+                    <img src="../assets/images/theme/promo-organic.jpg" alt="" loading="lazy" onerror="this.remove()">
+                    <div class="promo-copy"><h3>Organic Products<br>Pure &amp; Natural</h3><a href="shop.html?category=vegetables" class="btn btn-white btn-sm btn-pill">Shop Now &rarr;</a></div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. Deals of the Day -->
+    <section class="section" id="deals">
         <div class="container">
             <div class="section-head">
-                <h2>Grocery Catalog</h2>
-                <span class="muted" id="result-count">20 items</span>
-            </div>
-
-            <div class="filter-pills" id="category-pills"></div>
-
-            <div class="toolbar-row">
-                <div style="display:flex;gap:0.75rem;flex-wrap:wrap;">
-                    <label class="checkbox-row"><input type="checkbox" id="filter-deal"> Daily Deals only</label>
-                    <label class="checkbox-row"><input type="checkbox" id="filter-best"> Best Sellers only</label>
+                <div class="section-head-left">
+                    <h2>Deals of the Day</h2>
+                    <div class="countdown-group" aria-label="Time left for today's deals">
+                        <span class="countdown-chip"><strong id="cd-hrs">12</strong><small>Hrs</small></span>
+                        <span class="countdown-chip"><strong id="cd-min">00</strong><small>Mins</small></span>
+                        <span class="countdown-chip"><strong id="cd-sec">00</strong><small>Secs</small></span>
+                    </div>
                 </div>
-                <select id="filter-sort" aria-label="Sort products">
-                    <option value="featured">Featured</option>
-                    <option value="price_asc">Price: Low to High</option>
-                    <option value="price_desc">Price: High to Low</option>
-                    <option value="name_asc">Name: A to Z</option>
-                </select>
+                <a href="deals.html" class="section-link">View All Deals &rarr;</a>
             </div>
+            <div class="product-grid product-grid-deals" id="deals-grid"></div>
+        </div>
+    </section>
 
-            <div class="product-grid" id="product-grid"></div>
+    <!-- 5. Popular Products (Tabbed 5-Col) -->
+    <section class="section" id="popular">
+        <div class="container">
+            <div class="section-head">
+                <h2>Popular Products</h2>
+                <div class="tab-pills" id="pop-tabs"></div>
+            </div>
+            <div class="product-grid product-grid-popular" id="popular-grid"></div>
+        </div>
+    </section>
+
+    <!-- 6. Full-Width Daily Fresh Deals Strip -->
+    <section class="section-tight">
+        <div class="container">
+            <div class="deals-strip">
+                <img src="../assets/images/theme/daily-deals-strip.jpg" alt="" loading="lazy" onerror="this.remove()">
+                <div class="deals-strip-copy">
+                    <h2>Daily Fresh Deals</h2>
+                    <p>Save more on your favorite fruits, vegetables, dairy, and pantry staples every day.</p>
+                    <a href="deals.html" class="btn btn-white btn-pill">View Deals &rarr;</a>
+                </div>
+                <div class="discount-burst"><div><span>Up to</span><strong>50%</strong><span>OFF</span></div></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. 2-Col Action Cards -->
+    <section class="section">
+        <div class="container">
+            <div class="action-grid-2">
+                <article class="action-card action-delivery">
+                    <img src="../assets/images/theme/action-delivery.jpg" alt="" loading="lazy">
+                    <div class="action-copy">
+                        <h3>Free Delivery<br>On Your First Order</h3>
+                        <p>Preview code: <button type="button" class="promo-code-chip" id="copy-welcome">WELCOME</button></p>
+                        <a href="shop.html" class="btn btn-white btn-pill btn-sm">Shop Now &rarr;</a>
+                    </div>
+                </article>
+                <article class="action-card action-rewards">
+                    <img src="../assets/images/theme/action-rewards.jpg" alt="" loading="lazy">
+                    <div class="action-copy">
+                        <h3>Join Astha<br>Rewards Program</h3>
+                        <p>Earn points &amp; unlock exclusive member grocery offers soon.</p>
+                        <button type="button" class="btn btn-white btn-pill btn-sm" id="open-rewards-btn">Learn More &rarr;</button>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <!-- 8. Shop by Needs -->
+    <section class="section-tight">
+        <div class="container">
+            <div class="section-head"><h2>Shop by Needs</h2></div>
+            <div class="needs-grid">
+                <a href="shop.html?category=snacks-drinks" class="need-card"><span class="need-icon" style="background:#FFF3E8;">🍜</span><strong>Quick Meals</strong><span>Ready in Minutes</span></a>
+                <a href="shop.html?category=fresh-fruits" class="need-card"><span class="need-icon" style="background:#ECF7EE;">🥗</span><strong>Healthy Living</strong><span>Eat Better Every Day</span></a>
+                <a href="deals.html" class="need-card"><span class="need-icon" style="background:#FDF0F2;">💰</span><strong>Budget Friendly</strong><span>Save More on Deals</span></a>
+                <a href="shop.html?category=rice-dal-oil" class="need-card"><span class="need-icon" style="background:#EEF6FC;">🧺</span><strong>Family Packs</strong><span>Staples for Everyone</span></a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 9. Best Selling Carousel -->
+    <section class="section" id="best-section">
+        <div class="container">
+            <div class="section-head"><h2>Best Selling Products</h2></div>
+            <div class="carousel-wrap">
+                <button type="button" class="carousel-btn carousel-prev" id="car-prev" aria-label="Scroll left">&lsaquo;</button>
+                <div class="carousel-track" id="best-carousel"></div>
+                <button type="button" class="carousel-btn carousel-next" id="car-next" aria-label="Scroll right">&rsaquo;</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- 10. Brand Story Banner -->
+    <section class="section" id="story">
+        <div class="container">
+            <div class="story-banner">
+                <img src="../assets/images/theme/brand-story.jpg" alt="" loading="lazy">
+                <div class="story-copy">
+                    <h2>Good Food<br>Brings People Together</h2>
+                    <p>At Astha Grocery, we&rsquo;re committed to providing you with the freshest local produce, honest prices, and a healthier tomorrow for every Bangladeshi home.</p>
+                    <a href="about.html" class="btn btn-primary btn-lg">Shop Now &rarr;</a>
+                </div>
+            </div>
         </div>
     </section>
 </main>
 
-<div class="cart-modal-backdrop" id="cart-backdrop" role="dialog" aria-modal="true" aria-label="Shopping cart">
-    <div class="cart-drawer">
-        <div class="cart-drawer-head">
-            <h2>Your Cart</h2>
-            <button type="button" class="btn btn-sm btn-outline" id="close-cart-btn">Close</button>
-        </div>
-        <div class="cart-drawer-body" id="drawer-items"></div>
-        <div class="cart-drawer-foot" id="drawer-summary"></div>
-    </div>
-</div>
+<!-- Drawers & Modals -->
+<div class="overlay-backdrop" id="cart-drawer" role="dialog" aria-modal="true"><div class="drawer-panel"><div class="drawer-head"><h2>Your Cart</h2><button type="button" class="icon-close-btn" data-close="cart-drawer">&times;</button></div><div class="drawer-body" id="cart-body"></div><div style="padding:1rem 1.25rem;border-top:1px solid var(--color-border);" id="cart-foot"></div></div></div>
+<div class="overlay-backdrop" id="wish-drawer" role="dialog" aria-modal="true"><div class="drawer-panel"><div class="drawer-head"><h2>Saved Wishlist</h2><button type="button" class="icon-close-btn" data-close="wish-drawer">&times;</button></div><div class="drawer-body" id="wish-body"></div></div></div>
+<div class="overlay-backdrop modal-center" id="loc-modal" role="dialog" aria-modal="true"><div class="modal-card"><div class="drawer-head"><h2>Delivery Area</h2><button type="button" class="icon-close-btn" data-close="loc-modal">&times;</button></div><div class="drawer-body"><div class="area-list" id="loc-list"></div></div></div></div>
+<div class="overlay-backdrop modal-center" id="rewards-modal" role="dialog" aria-modal="true"><div class="modal-card"><div class="drawer-head"><h2>Astha Rewards Program</h2><button type="button" class="icon-close-btn" data-close="rewards-modal">&times;</button></div><div class="drawer-body"><div class="cod-box" style="margin:0;"><strong>Coming Soon (UI Preview)</strong><p>Loyalty points and promo checkout are planned after the CSE 3210 COD MVP.</p></div><button type="button" class="btn btn-primary btn-block" data-close="rewards-modal">Got it</button></div></div></div>
+<div id="toast-region" class="toast-region" aria-live="polite"></div>
 
-<div id="toast-region" class="toast-region" aria-live="polite" aria-atomic="true"></div>
-
-<footer class="site-footer">
-    <div class="footer-bottom">
-        <div class="container">
-            <p>&copy; 2026 Astha Grocery — CSE 3210 Demo Preview (Varendra University, Dept. of CSE).</p>
+<!-- 11. Dark Forest Green 5-Column Footer with Policy Menu -->
+<footer class="site-footer" id="footer">
+    <div class="container footer-grid footer-grid-5">
+        <div class="footer-brand">
+            <a href="#top" class="brand"><span class="brand-leaf">&#127807;</span><span class="brand-wordmark"><strong>Astha</strong><small>grocery.com</small></span></a>
+            <p>Fresh Food &middot; Better Life. Affordable everyday groceries delivered locally with simple Cash on Delivery.</p>
         </div>
+        <div><h4>Quick Links</h4><ul><li><a href="demo.html">Home</a></li><li><a href="shop.html">Shop All</a></li><li><a href="deals.html">Daily Deals</a></li><li><a href="best-sellers.html">Best Sellers</a></li><li><a href="about.html">About Us</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+        <div><h4>Categories</h4><ul><li><a href="shop.html?category=fresh-fruits">Fresh Fruits</a></li><li><a href="shop.html?category=vegetables">Vegetables</a></li><li><a href="shop.html?category=dairy-eggs">Dairy &amp; Eggs</a></li><li><a href="shop.html?category=rice-dal-oil">Rice, Dal &amp; Oil</a></li><li><a href="shop.html?category=meat-fish">Meat &amp; Fish</a></li></ul></div>
+        <div><h4>Policies &amp; Help</h4><ul><li><a href="policies.html?tab=privacy">Privacy Policy</a></li><li><a href="policies.html?tab=terms">Terms &amp; Conditions</a></li><li><a href="policies.html?tab=returns">Return &amp; Refund</a></li><li><a href="policies.html?tab=delivery">Delivery Policy</a></li><li><a href="track-order.html">Track Order</a></li><li><a href="login.html">My Account</a></li></ul></div>
+        <div><h4>Get In Touch</h4><ul class="footer-contact-list"><li>+880 1700-000000</li><li>support@asthagrocery.local</li><li>Dhaka, Bangladesh</li></ul><p class="footer-cod-badge">Cash on Delivery (COD)</p></div>
     </div>
+    <div class="footer-bottom"><div class="container footer-bottom-inner"><span>&copy; 2026 Astha Grocery. All rights reserved.</span><div class="footer-legal"><a href="policies.html?tab=privacy">Privacy</a><a href="policies.html?tab=terms">Terms</a><a href="policies.html?tab=returns">Returns</a><a href="policies.html?tab=delivery">Delivery</a><a href="contact.html">Help</a></div></div></div>
 </footer>
 
 <script>
 (function () {
     'use strict';
-
-    const DELIVERY_FEE = 60;
-    const FREE_THRESHOLD = 1000;
     const PLACEHOLDER = '../assets/images/placeholder.svg';
+    const THEME_BASE = '../assets/images/theme/';
+    const imgFor = (slug, cat) => {
+        const direct = {
+            'rajshahi-himsagar-mango': THEME_BASE + 'product-mango.jpg',
+            'sagor-banana': THEME_BASE + 'product-banana.jpg',
+            'fresh-liquid-milk': THEME_BASE + 'product-milk.jpg',
+            'brown-farm-eggs': THEME_BASE + 'product-eggs.jpg',
+            'fresh-potato-deshi': THEME_BASE + 'product-potato.jpg',
+            'red-onion-deshi': THEME_BASE + 'art-onion.svg',
+            'miniket-rice-premium': THEME_BASE + 'art-rice.svg',
+            'soybean-cooking-oil': THEME_BASE + 'art-oil.svg',
+            'broiler-chicken-dressed': THEME_BASE + 'art-chicken.svg',
+            'black-leaf-tea': THEME_BASE + 'art-tea.svg',
+        };
+        if (direct[slug]) return direct[slug];
+        const p = !cat ? products.find(x => x.slug === slug) : null;
+        const c = cat || (p ? p.cat : '');
+        return c ? (THEME_BASE + 'art-' + c + '.svg') : PLACEHOLDER;
+    };
 
     const categories = [
-        'All', 'Fresh Fruits', 'Vegetables', 'Dairy & Eggs',
-        'Rice, Dal & Oil', 'Spices & Pantry', 'Snacks & Drinks',
-        'Household Care', 'Meat & Fish'
+        { slug: 'fresh-fruits', name: 'Fresh Fruits', short: 'Fruits', bg: '#ECF7EE', emoji: '🍎' },
+        { slug: 'vegetables', name: 'Vegetables', short: 'Vegetables', bg: '#F1F8E9', emoji: '🥦' },
+        { slug: 'dairy-eggs', name: 'Dairy & Eggs', short: 'Dairy', bg: '#EEF6FC', emoji: '🥛' },
+        { slug: 'rice-dal-oil', name: 'Rice, Dal & Oil', short: 'Staples', bg: '#FEF7EC', emoji: '🌾' },
+        { slug: 'spices-pantry', name: 'Spices & Pantry', short: 'Pantry', bg: '#FFF3E8', emoji: '🫙' },
+        { slug: 'snacks-drinks', name: 'Snacks & Drinks', short: 'Snacks', bg: '#F3F0FA', emoji: '🍵' },
+        { slug: 'household-care', name: 'Household Care', short: 'Household', bg: '#EDF7FB', emoji: '🧴' },
+        { slug: 'meat-fish', name: 'Meat & Fish', short: 'Meat & Fish', bg: '#FDF0F2', emoji: '🐟' },
     ];
 
     const products = [
-        { id: 1,  cat: 'Fresh Fruits',    name: 'Rajshahi Himsagar Mango', unit: '1 kg',   price: 180, discount: 155, stock: 45,  deal: true,  best: true },
-        { id: 2,  cat: 'Fresh Fruits',    name: 'Sagor Banana',            unit: '12 pcs', price: 120, discount: 105, stock: 30,  deal: false, best: true },
-        { id: 3,  cat: 'Fresh Fruits',    name: 'Green Apple',             unit: '1 kg',   price: 340, discount: null,stock: 20,  deal: false, best: false },
-        { id: 4,  cat: 'Vegetables',      name: 'Fresh Potato (Deshi)',    unit: '1 kg',   price: 65,  discount: 55,  stock: 100, deal: true,  best: true },
-        { id: 5,  cat: 'Vegetables',      name: 'Red Onion (Deshi)',       unit: '1 kg',   price: 110, discount: 95,  stock: 80,  deal: true,  best: true },
-        { id: 6,  cat: 'Vegetables',      name: 'Ripe Tomato',             unit: '500 g',  price: 45,  discount: null,stock: 60,  deal: false, best: false },
-        { id: 7,  cat: 'Dairy & Eggs',    name: 'Fresh Liquid Milk',       unit: '1 L',    price: 95,  discount: 88,  stock: 40,  deal: true,  best: true },
-        { id: 8,  cat: 'Dairy & Eggs',    name: 'Brown Farm Eggs',         unit: '12 pcs', price: 165, discount: 152, stock: 50,  deal: false, best: true },
-        { id: 9,  cat: 'Dairy & Eggs',    name: 'Sweet Curd (Mishti Doi)', unit: '500 g',  price: 150, discount: null,stock: 18,  deal: false, best: false },
-        { id: 10, cat: 'Rice, Dal & Oil', name: 'Miniket Rice Premium',    unit: '5 kg',   price: 390, discount: 365, stock: 35,  deal: true,  best: true },
-        { id: 11, cat: 'Rice, Dal & Oil', name: 'Mosur Dal (Deshi)',       unit: '1 kg',   price: 145, discount: null,stock: 55,  deal: false, best: true },
-        { id: 12, cat: 'Rice, Dal & Oil', name: 'Soybean Cooking Oil',     unit: '2 L',    price: 360, discount: 345, stock: 28,  deal: false, best: true },
-        { id: 13, cat: 'Spices & Pantry', name: 'Turmeric Powder (Pure)',  unit: '200 g',  price: 95,  discount: null,stock: 60,  deal: false, best: false },
-        { id: 14, cat: 'Spices & Pantry', name: 'Refined White Sugar',     unit: '1 kg',   price: 140, discount: 130, stock: 70,  deal: false, best: false },
-        { id: 15, cat: 'Snacks & Drinks', name: 'Black Leaf Tea',          unit: '400 g',  price: 230, discount: 210, stock: 42,  deal: true,  best: false },
-        { id: 16, cat: 'Snacks & Drinks', name: 'Butter Toast Biscuits',   unit: '300 g',  price: 85,  discount: null,stock: 4,   deal: false, best: false },
-        { id: 17, cat: 'Household Care',  name: 'Liquid Dishwash Gel',     unit: '500 ml', price: 135, discount: 120, stock: 32,  deal: false, best: false },
-        { id: 18, cat: 'Household Care',  name: 'Laundry Detergent',       unit: '1 kg',   price: 190, discount: null,stock: 3,   deal: false, best: false },
-        { id: 19, cat: 'Meat & Fish',     name: 'Broiler Chicken (Dressed)',unit:'1 kg',   price: 210, discount: 195, stock: 15,  deal: true,  best: true },
-        { id: 20, cat: 'Meat & Fish',     name: 'Fresh Rui Fish',          unit: '1 kg',   price: 380, discount: null,stock: 0,   deal: false, best: false }
+        { id:1, slug:'rajshahi-himsagar-mango', cat:'fresh-fruits', name:'Rajshahi Himsagar Mango', unit:'1 kg', price:180, discount:155, stock:45, deal:1, best:1, r:4.8, c:320 },
+        { id:2, slug:'sagor-banana', cat:'fresh-fruits', name:'Sagor Banana', unit:'12 pcs', price:120, discount:105, stock:30, deal:0, best:1, r:4.7, c:180 },
+        { id:3, slug:'green-apple', cat:'fresh-fruits', name:'Green Apple', unit:'1 kg', price:340, discount:null, stock:20, deal:0, best:0, r:4.8, c:95 },
+        { id:4, slug:'fresh-potato-deshi', cat:'vegetables', name:'Fresh Potato (Deshi)', unit:'1 kg', price:65, discount:55, stock:100, deal:1, best:1, r:4.6, c:190 },
+        { id:5, slug:'red-onion-deshi', cat:'vegetables', name:'Red Onion (Deshi)', unit:'1 kg', price:110, discount:95, stock:80, deal:1, best:1, r:4.8, c:220 },
+        { id:6, slug:'ripe-tomato', cat:'vegetables', name:'Ripe Tomato', unit:'500 g', price:45, discount:null, stock:60, deal:0, best:0, r:4.5, c:82 },
+        { id:7, slug:'fresh-liquid-milk', cat:'dairy-eggs', name:'Fresh Liquid Milk', unit:'1 L', price:95, discount:88, stock:40, deal:1, best:1, r:4.9, c:280 },
+        { id:8, slug:'brown-farm-eggs', cat:'dairy-eggs', name:'Brown Farm Eggs', unit:'12 pcs', price:165, discount:152, stock:50, deal:0, best:1, r:4.8, c:145 },
+        { id:9, slug:'sweet-curd-mishti-doi', cat:'dairy-eggs', name:'Sweet Curd (Mishti Doi)', unit:'500 g', price:150, discount:null, stock:18, deal:0, best:0, r:4.9, c:160 },
+        { id:10, slug:'miniket-rice-premium', cat:'rice-dal-oil', name:'Miniket Rice Premium', unit:'5 kg', price:390, discount:365, stock:35, deal:1, best:1, r:4.8, c:310 },
+        { id:11, slug:'mosur-dal-deshi', cat:'rice-dal-oil', name:'Mosur Dal (Deshi)', unit:'1 kg', price:145, discount:null, stock:55, deal:0, best:1, r:4.7, c:110 },
+        { id:12, slug:'soybean-cooking-oil', cat:'rice-dal-oil', name:'Soybean Cooking Oil', unit:'2 L', price:360, discount:345, stock:28, deal:0, best:1, r:4.6, c:175 },
+        { id:13, slug:'turmeric-powder-pure', cat:'spices-pantry', name:'Turmeric Powder (Pure)', unit:'200 g', price:95, discount:null, stock:60, deal:0, best:0, r:4.7, c:64 },
+        { id:14, slug:'refined-white-sugar', cat:'spices-pantry', name:'Refined White Sugar', unit:'1 kg', price:140, discount:130, stock:70, deal:0, best:0, r:4.5, c:92 },
+        { id:15, slug:'black-leaf-tea', cat:'snacks-drinks', name:'Black Leaf Tea', unit:'400 g', price:230, discount:210, stock:42, deal:1, best:0, r:4.8, c:138 },
+        { id:16, slug:'butter-toast-biscuits', cat:'snacks-drinks', name:'Butter Toast Biscuits', unit:'300 g', price:85, discount:null, stock:4, deal:0, best:0, r:4.6, c:58 },
+        { id:17, slug:'liquid-dishwash-gel', cat:'household-care', name:'Liquid Dishwash Gel', unit:'500 ml', price:135, discount:120, stock:32, deal:0, best:0, r:4.7, c:84 },
+        { id:18, slug:'laundry-detergent', cat:'household-care', name:'Laundry Detergent', unit:'1 kg', price:190, discount:null, stock:3, deal:0, best:0, r:4.5, c:49 },
+        { id:19, slug:'broiler-chicken-dressed', cat:'meat-fish', name:'Broiler Chicken (Dressed)', unit:'1 kg', price:210, discount:195, stock:15, deal:1, best:1, r:4.8, c:205 },
+        { id:20, slug:'fresh-rui-fish', cat:'meat-fish', name:'Fresh Rui Fish', unit:'1 kg', price:380, discount:null, stock:0, deal:0, best:0, r:4.7, c:70 },
     ];
 
-    let activeCat = 'All';
-    const cart = new Map(); // id -> qty
-
+    const eff = (p) => (p.discount && p.discount < p.price) ? p.discount : p.price;
     const fmt = (n) => '৳' + Number(n).toFixed(2);
-    const eff = (p) => (p.discount !== null && p.discount < p.price) ? p.discount : p.price;
+    const toast = (m) => { const r = document.getElementById('toast-region'); const d = document.createElement('div'); d.className='toast'; d.textContent=m; r.appendChild(d); setTimeout(()=>d.remove(), 2600); };
+    const cart = new Map();
+    const wish = new Set();
+    try {
+        const savedC = JSON.parse(localStorage.getItem('astha_preview_cart') || '{}');
+        Object.entries(savedC).forEach(([k, v]) => { if (Number(v) > 0) cart.set(Number(k), Number(v)); });
+        const savedW = JSON.parse(localStorage.getItem('astha_wishlist') || '[]');
+        if (Array.isArray(savedW)) savedW.forEach(item => { if (item && item.id) wish.add(Number(item.id)); });
+    } catch (_) {}
+    const persistState = () => {
+        try {
+            const cObj = {}; cart.forEach((v, k) => { cObj[String(k)] = v; });
+            localStorage.setItem('astha_preview_cart', JSON.stringify(cObj));
+            const wArr = Array.from(wish).map(id => {
+                const p = products.find(x => x.id === id);
+                return p ? { id: p.id, name: p.name, slug: p.slug, unit: p.unit, price: eff(p), image: imgFor(p.slug), url: 'shop.html?q=' + encodeURIComponent(p.name) } : null;
+            }).filter(Boolean);
+            localStorage.setItem('astha_wishlist', JSON.stringify(wArr));
+        } catch (_) {}
+    };
+    let activeCat = 'all';
 
-    function toast(msg, isErr = false) {
-        const region = document.getElementById('toast-region');
-        const el = document.createElement('div');
-        el.className = 'toast' + (isErr ? ' toast-error' : '');
-        el.textContent = msg;
-        region.appendChild(el);
-        setTimeout(() => el.remove(), 2800);
-    }
-
-    function renderPills() {
-        const host = document.getElementById('category-pills');
-        host.innerHTML = '';
-        categories.forEach((cat) => {
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.className = 'pill-btn' + (cat === activeCat ? ' active' : '');
-            btn.textContent = cat;
-            btn.addEventListener('click', () => {
-                activeCat = cat;
-                renderPills();
-                renderProducts();
-            });
-            host.appendChild(btn);
-        });
-    }
-
-    function renderProducts() {
-        const q = document.getElementById('demo-search').value.trim().toLowerCase();
-        const dealOnly = document.getElementById('filter-deal').checked;
-        const bestOnly = document.getElementById('filter-best').checked;
-        const sort = document.getElementById('filter-sort').value;
-
-        let list = products.filter((p) => {
-            if (activeCat !== 'All' && p.cat !== activeCat) return false;
-            if (dealOnly && !p.deal) return false;
-            if (bestOnly && !p.best) return false;
-            if (q && !(p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q))) return false;
-            return true;
-        });
-
-        if (sort === 'price_asc') list.sort((a, b) => eff(a) - eff(b));
-        else if (sort === 'price_desc') list.sort((a, b) => eff(b) - eff(a));
-        else if (sort === 'name_asc') list.sort((a, b) => a.name.localeCompare(b.name));
-
-        document.getElementById('result-count').textContent = `${list.length} item${list.length === 1 ? '' : 's'}`;
-        const grid = document.getElementById('product-grid');
-        grid.innerHTML = '';
-
-        if (list.length === 0) {
-            grid.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><h3>No matching products</h3><p>Clear your search or choose another category.</p></div>';
-            return;
-        }
-
-        list.forEach((p) => {
-            const discountPct = p.discount ? Math.round(((p.price - p.discount) / p.price) * 100) : 0;
-            const inStock = p.stock > 0;
-            const card = document.createElement('article');
-            card.className = 'product-card';
-
-            const badge = discountPct > 0
-                ? `<span class="badge badge-deal">-${discountPct}%</span>`
-                : (!inStock ? '<span class="badge badge-muted">Out of stock</span>' : (p.best ? '<span class="badge badge-best">Best Seller</span>' : ''));
-
-            card.innerHTML = `
-                <div class="product-thumb">
-                    <img src="${PLACEHOLDER}" alt="${p.name}" loading="lazy">
-                    ${badge}
-                </div>
-                <div class="product-body">
-                    <span class="product-meta">${p.cat} &middot; ${p.unit}</span>
-                    <h3 class="product-title">${p.name}</h3>
-                    <div class="product-price-row">
-                        <span class="price-current">${fmt(eff(p))}</span>
-                        ${discountPct > 0 ? `<span class="price-old">${fmt(p.price)}</span>` : ''}
-                    </div>
-                    <button type="button" class="btn btn-primary btn-block" data-add="${p.id}" ${inStock ? '' : 'disabled'}>
-                        ${inStock ? 'Add to Cart' : 'Out of Stock'}
-                    </button>
-                </div>
-            `;
-            grid.appendChild(card);
-        });
-    }
-
-    function updateCartUI() {
-        let count = 0;
-        let subtotal = 0;
-        cart.forEach((qty, id) => {
-            const p = products.find((x) => x.id === id);
-            if (!p) return;
-            count += qty;
-            subtotal += eff(p) * qty;
-        });
-
-        document.getElementById('demo-cart-badge').textContent = String(count);
-        const body = document.getElementById('drawer-items');
-        const foot = document.getElementById('drawer-summary');
-
-        if (count === 0) {
-            body.innerHTML = '<div class="empty-state"><p class="muted">Your cart is empty.</p></div>';
-            foot.innerHTML = '';
-            return;
-        }
-
-        body.innerHTML = '';
-        cart.forEach((qty, id) => {
-            const p = products.find((x) => x.id === id);
-            if (!p) return;
-            const row = document.createElement('div');
-            row.className = 'drawer-item';
-            row.innerHTML = `
-                <div>
-                    <strong>${p.name}</strong><br>
-                    <small class="muted">${p.unit} &middot; ${fmt(eff(p))}</small>
-                </div>
-                <div style="text-align:right;font-weight:700;">${fmt(eff(p) * qty)}</div>
-                <div class="drawer-item-controls">
-                    <button type="button" class="qty-btn" data-dec="${p.id}">-</button>
-                    <span>${qty}</span>
-                    <button type="button" class="qty-btn" data-inc="${p.id}">+</button>
-                </div>
-                <div style="text-align:right;">
-                    <button type="button" class="btn btn-sm btn-danger-outline" data-rem="${p.id}">Remove</button>
-                </div>
-            `;
-            body.appendChild(row);
-        });
-
-        const fee = subtotal >= FREE_THRESHOLD ? 0 : DELIVERY_FEE;
-        const total = subtotal + fee;
-        foot.innerHTML = `
-            <div class="summary-row"><span>Subtotal</span><strong>${fmt(subtotal)}</strong></div>
-            <div class="summary-row"><span>Delivery Fee</span><strong>${fee === 0 ? 'Free' : fmt(fee)}</strong></div>
-            ${fee > 0 ? `<p class="muted small-note">Add ${fmt(FREE_THRESHOLD - subtotal)} more for free delivery.</p>` : ''}
-            <div class="summary-row summary-total"><span>Total (COD)</span><strong>${fmt(total)}</strong></div>
-            <div class="checkout-fields">
-                <input id="demo-cust-name" type="text" placeholder="Your name (e.g. Shakil)" value="Demo Shopper">
-                <input id="demo-cust-phone" type="tel" placeholder="Phone (01XXXXXXXXX)" value="01700000002">
-                <button type="button" class="btn btn-primary btn-block" id="demo-order-btn">Place Demo COD Order</button>
+    function cardHtml(p, isDeal) {
+        const pct = p.discount ? Math.round(((p.price - p.discount) / p.price) * 100) : 0;
+        const badge = p.stock <= 0 ? '<span class="badge badge-oos">Out of stock</span>'
+            : (isDeal && pct > 0 ? `<span class="badge badge-sale">-${pct}%</span>`
+            : (p.best ? '<span class="badge badge-bestseller">Best Seller</span>'
+            : (p.deal ? '<span class="badge badge-sale">Sale</span>'
+            : (p.cat === 'fresh-fruits' || p.cat === 'vegetables' ? '<span class="badge badge-organic">Organic</span>' : '<span class="badge badge-fresh">Fresh</span>'))));
+        return `<article class="product-card" data-cat="${p.cat}">
+            <div class="product-media-wrap">
+                <a href="product.html?slug=${p.slug}" class="product-thumb"><img src="${imgFor(p.slug)}" alt="${p.name}" loading="lazy" onerror="this.src='${PLACEHOLDER}'"></a>
+                ${badge}
+                <button type="button" class="wishlist-btn" data-wish="${p.id}" aria-pressed="${wish.has(p.id)}" aria-label="Save ${p.name}">&#9829;</button>
             </div>
-        `;
+            <div class="product-body">
+                <h3 class="product-title"><a href="product.html?slug=${p.slug}">${p.name}</a></h3>
+                <span class="product-unit">${p.unit}</span>
+                <div class="product-rating"><span class="rating-star">&#9733;</span><strong>${p.r.toFixed(1)}</strong><span class="rating-count">(${p.c})</span></div>
+                <div class="product-price-row">
+                    <span class="price-current ${isDeal ? 'price-deal' : ''}">${fmt(eff(p))}</span>
+                    ${pct > 0 ? `<span class="price-old">${fmt(p.price)}</span>` : ''}
+                </div>
+                <button type="button" class="btn btn-primary btn-block btn-cart-card" data-add="${p.id}" ${p.stock > 0 ? '' : 'disabled'}>${p.stock > 0 ? 'Add to Cart' : 'Out of Stock'}</button>
+            </div>
+        </article>`;
     }
 
-    document.getElementById('product-grid').addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-add]');
-        if (!btn) return;
-        const id = Number(btn.getAttribute('data-add'));
-        const p = products.find((x) => x.id === id);
-        if (!p || p.stock <= 0) return;
-        const next = Math.min(p.stock, (cart.get(id) || 0) + 1);
-        cart.set(id, next);
-        updateCartUI();
-        toast(`${p.name} added to cart.`);
+    const catArt = {
+        'fresh-fruits': '<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true"><ellipse cx="32" cy="54" rx="18" ry="4" fill="#0E5A32" opacity="0.1"/><path d="M32 18c0-5 4-9 10-9-1 6-4 9-10 9Z" fill="#1E8E3E"/><path d="M31 20v-7" stroke="#5C4033" stroke-width="3" stroke-linecap="round"/><path d="M32 22c-6-4-16-2-18 8-2 11 6 22 14 22 2 0 3-1 4-1s2 1 4 1c8 0 16-11 14-22-2-10-12-12-18-8Z" fill="#EF4444"/><path d="M22 28c-3 4-3 10-1 14" stroke="#FCA5A5" stroke-width="3" stroke-linecap="round" opacity="0.75"/><circle cx="44" cy="40" r="10" fill="#F59E0B"/><circle cx="41" cy="37" r="3" fill="#FDE68A" opacity="0.65"/></svg>',
+        'vegetables': '<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true"><ellipse cx="32" cy="54" rx="19" ry="4" fill="#0E5A32" opacity="0.1"/><path d="M28 34h8l-2 17h-4l-2-17Z" fill="#86EFAC"/><circle cx="23" cy="27" r="10" fill="#15803D"/><circle cx="41" cy="27" r="10" fill="#16A34A"/><circle cx="32" cy="20" r="11" fill="#22C55E"/><circle cx="28" cy="17" r="3" fill="#BBF7D0" opacity="0.7"/><path d="M40 43 52 34c3-2 6 2 3 5L42 50c-3 2-5-4-2-7Z" fill="#F97316"/><path d="M51 35c1-4 4-6 7-5-1 3-3 5-7 5Z" fill="#15803D"/></svg>',
+        'dairy-eggs': '<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true"><ellipse cx="32" cy="54" rx="19" ry="4" fill="#0E5A32" opacity="0.1"/><rect x="14" y="13" width="21" height="39" rx="4" fill="#E0F2FE"/><path d="M14 23h21v25a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4V23Z" fill="#FFFFFF"/><rect x="14" y="29" width="21" height="10" fill="#38BDF8" opacity="0.85"/><rect x="17" y="9" width="15" height="6" rx="2" fill="#0E5A32"/><ellipse cx="44" cy="40" rx="10" ry="12.5" fill="#FDE68A"/><ellipse cx="44" cy="40" rx="9" ry="11.5" fill="#F59E0B" opacity="0.22"/><path d="M40 34c1.5-2 3.5-3 5.5-2.5" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/></svg>',
+        'rice-dal-oil': '<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true"><ellipse cx="32" cy="54" rx="20" ry="4" fill="#0E5A32" opacity="0.1"/><path d="M13 30c0-3 2-5 5-5h16c3 0 5 2 5 5v18a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V30Z" fill="#D97706"/><path d="M17 31h18v16a2 2 0 0 1-2 2H19a2 2 0 0 1-2-2V31Z" fill="#FEF3C7"/><path d="M21 25v-5a5 5 0 0 1 10 0v5" fill="#B45309"/><path d="M26 35c-2.5 2-4 4.5-4 7h8c0-2.5-1.5-5-4-7Z" fill="#15803D"/><rect x="40" y="21" width="13" height="31" rx="4" fill="#F59E0B"/><rect x="43" y="13" width="7" height="9" rx="2" fill="#0E5A32"/><rect x="42" y="30" width="9" height="9" rx="2" fill="#FEF3C7"/></svg>',
+        'spices-pantry': '<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true"><ellipse cx="32" cy="54" rx="18" ry="4" fill="#0E5A32" opacity="0.1"/><rect x="19" y="18" width="26" height="34" rx="6" fill="#FED7AA"/><rect x="22" y="26" width="20" height="22" rx="4" fill="#EA580C"/><rect x="23" y="11" width="18" height="8" rx="3" fill="#0E5A32"/><rect x="25" y="31" width="14" height="10" rx="2" fill="#FFFFFF"/><path d="M28 36h8" stroke="#EA580C" stroke-width="2.4" stroke-linecap="round"/><circle cx="25" cy="22" r="2" fill="#FFFFFF" opacity="0.8"/></svg>',
+        'snacks-drinks': '<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true"><ellipse cx="32" cy="54" rx="18" ry="4" fill="#0E5A32" opacity="0.1"/><path d="M16 26h26v14a12 12 0 0 1-12 12h-2a12 12 0 0 1-12-12V26Z" fill="#7C3AED"/><path d="M42 29h4a5 5 0 0 1 0 10h-4" stroke="#7C3AED" stroke-width="4" stroke-linecap="round"/><rect x="20" y="28" width="18" height="5" rx="2.5" fill="#DDD6FE"/><path d="M24 20c0-3 2-3 2-6M30 20c0-3 2-3 2-6M36 20c0-3 2-3 2-6" stroke="#1E8E3E" stroke-width="2.4" stroke-linecap="round"/><rect x="13" y="49" width="32" height="4" rx="2" fill="#4C1D95" opacity="0.35"/></svg>',
+        'household-care': '<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true"><ellipse cx="32" cy="54" rx="18" ry="4" fill="#0E5A32" opacity="0.1"/><rect x="20" y="22" width="24" height="30" rx="6" fill="#0284C7"/><rect x="24" y="30" width="16" height="14" rx="3" fill="#E0F2FE"/><path d="M28 22v-6h8v6" fill="#0369A1"/><path d="M23 14h18l2-3H23v3Z" fill="#0E5A32"/><circle cx="14" cy="24" r="3" fill="#7DD3FC"/><circle cx="16" cy="15" r="2" fill="#38BDF8"/><circle cx="50" cy="20" r="3.2" fill="#7DD3FC"/><circle cx="32" cy="37" r="3.5" fill="#0284C7"/></svg>',
+        'meat-fish': '<svg viewBox="0 0 64 64" width="44" height="44" fill="none" aria-hidden="true"><ellipse cx="32" cy="54" rx="20" ry="4" fill="#0E5A32" opacity="0.1"/><path d="M12 33c7-11 22-14 34-6l7-7v26l-7-7c-12 8-27 5-34-6Z" fill="#E11D48"/><path d="M12 33c7-6 18-8 26-3l-26 3Z" fill="#FDA4AF" opacity="0.45"/><path d="M25 25c3 5 3 11 0 16" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" opacity="0.8"/><circle cx="19" cy="31" r="2.2" fill="#FFFFFF"/><circle cx="19" cy="31" r="1.1" fill="#0F291E"/><path d="M33 20c2-5 6-7 9-6-1 4-4 6-9 6Z" fill="#FB7185"/></svg>',
+    };
+
+    function renderCategories() {
+        const counts = {};
+        products.forEach(p => { counts[p.cat] = (counts[p.cat] || 0) + 1; });
+        document.getElementById('demo-sidebar-cats').innerHTML = categories.map(c =>
+            `<li><a href="shop.html?category=${c.slug}"><span class="sidebar-cat-emoji" aria-hidden="true">${c.emoji}</span><span>${c.name}</span><span class="sidebar-cat-arrow">&rsaquo;</span></a></li>`
+        ).join('');
+        document.getElementById('cat-grid').innerHTML = categories.map(c => {
+            const cnt = counts[c.slug] || 0;
+            return `<a href="shop.html?category=${c.slug}" class="category-tile-pro" style="background:${c.bg}"><span class="category-art-frame">${catArt[c.slug] || ''}</span><span class="category-label">${c.name}</span><span class="category-count-pill">${cnt} item${cnt === 1 ? '' : 's'}</span></a>`;
+        }).join('');
+        document.getElementById('pop-tabs').innerHTML =
+            `<button type="button" class="tab-pill ${activeCat === 'all' ? 'active' : ''}" data-tab="all">All</button>` +
+            categories.slice(0, 6).map(c => `<button type="button" class="tab-pill ${activeCat === c.slug ? 'active' : ''}" data-tab="${c.slug}">${c.short}</button>`).join('');
+    }
+
+    function renderGrids() {
+        const q = document.getElementById('demo-search').value.trim().toLowerCase();
+        const deals = products.filter(p => p.deal).slice(0, 4);
+        document.getElementById('deals-grid').innerHTML = deals.map(p => cardHtml(p, true)).join('');
+        const pop = products.filter(p => (activeCat === 'all' || p.cat === activeCat) && (!q || p.name.toLowerCase().includes(q)));
+        document.getElementById('popular-grid').innerHTML = pop.length ? pop.map(p => cardHtml(p, false)).join('') : '<div class="empty-state" style="grid-column:1/-1;"><h3>No matching products</h3></div>';
+        document.getElementById('best-carousel').innerHTML = products.filter(p => p.best).map(p => cardHtml(p, false)).join('');
+    }
+
+    function renderCart() {
+        persistState();
+        let cnt = 0, sub = 0;
+        cart.forEach((q, id) => { const p = products.find(x => x.id === id); if (p) { cnt += q; sub += eff(p) * q; } });
+        document.getElementById('cart-badge').textContent = String(cnt);
+        const body = document.getElementById('cart-body'), foot = document.getElementById('cart-foot');
+        if (!cnt) { body.innerHTML = '<div class="empty-state"><p class="muted" style="margin:0;">Your cart is empty.</p></div>'; foot.innerHTML = ''; return; }
+        body.innerHTML = '';
+        cart.forEach((q, id) => {
+            const p = products.find(x => x.id === id);
+            body.innerHTML += `<div class="drawer-item"><div><strong>${p.name}</strong><br><small class="muted">${p.unit} &middot; ${fmt(eff(p))}</small></div><strong style="text-align:right;">${fmt(eff(p)*q)}</strong><div style="display:flex;gap:0.4rem;align-items:center;"><button class="qty-btn" data-dec="${id}">-</button><span>${q}</span><button class="qty-btn" data-inc="${id}">+</button></div><button class="btn btn-sm btn-danger-outline" data-rem="${id}">Remove</button></div>`;
+        });
+        const fee = sub >= 1000 ? 0 : 60;
+        foot.innerHTML = `<div class="summary-row"><span>Subtotal</span><strong>${fmt(sub)}</strong></div><div class="summary-row"><span>Delivery Fee</span><strong>${fee ? fmt(fee) : 'Free'}</strong></div><div class="summary-row summary-total"><span>Total (COD)</span><strong>${fmt(sub + fee)}</strong></div><div style="display:grid;gap:0.5rem;"><a href="cart.html" class="btn btn-primary btn-block">Go to Cart &amp; Checkout</a><button class="btn btn-outline btn-block" id="place-demo">Quick Demo COD Order</button></div>`;
+    }
+
+    function renderWish() {
+        persistState();
+        document.getElementById('wish-badge').textContent = String(wish.size);
+        const body = document.getElementById('wish-body');
+        if (!wish.size) { body.innerHTML = '<div class="empty-state"><p class="muted" style="margin:0;">No saved items yet.</p></div>'; return; }
+        body.innerHTML = Array.from(wish).map(id => {
+            const p = products.find(x => x.id === id);
+            return `<div class="wishlist-row"><img src="${imgFor(p.slug)}" alt="" onerror="this.src='${PLACEHOLDER}'"><div><strong>${p.name}</strong><div class="muted" style="font-size:0.8rem;">${fmt(eff(p))}</div></div><button class="btn btn-sm btn-danger-outline" data-wish="${id}">Remove</button></div>`;
+        }).join('');
+    }
+
+    const areas = ['Dhaka, Bangladesh','Dhanmondi, Dhaka','Mirpur, Dhaka','Uttara, Dhaka','Gulshan, Dhaka','Banani, Dhaka','Mohammadpur, Dhaka','Rajshahi, Bangladesh'];
+    document.getElementById('loc-list').innerHTML = areas.map(a => `<button class="area-option" data-area="${a}">${a}</button>`).join('');
+
+    // Countdown (BST)
+    const tick = () => {
+        const now = new Date();
+        const bst = new Date(now.getTime() + now.getTimezoneOffset()*60000 + 6*3600000);
+        const mid = new Date(bst); mid.setHours(24,0,0,0);
+        const d = Math.max(0, Math.floor((mid - bst)/1000));
+        const pad = n => String(n).padStart(2,'0');
+        document.getElementById('cd-hrs').textContent = pad(Math.floor(d/3600));
+        document.getElementById('cd-min').textContent = pad(Math.floor((d%3600)/60));
+        document.getElementById('cd-sec').textContent = pad(d%60);
+    };
+    tick(); setInterval(tick, 1000);
+
+    document.addEventListener('click', (e) => {
+        const add = e.target.closest('[data-add]'); if (add) { const id = +add.dataset.add; const p = products.find(x=>x.id===id); cart.set(id, Math.min(p.stock, (cart.get(id)||0)+1)); renderCart(); toast(`${p.name} added to cart.`); }
+        const w = e.target.closest('[data-wish]'); if (w) { const id = +w.dataset.wish; if (wish.has(id)) wish.delete(id); else wish.add(id); renderGrids(); renderWish(); }
+        const t = e.target.closest('[data-tab]'); if (t) { activeCat = t.dataset.tab; renderCategories(); renderGrids(); }
+        const j = e.target.closest('[data-jump-cat]'); if (j) { activeCat = j.dataset.jumpCat; renderCategories(); renderGrids(); }
+        const dec = e.target.closest('[data-dec]'); if (dec) { const id = +dec.dataset.dec; const q = (cart.get(id)||1)-1; if (q<=0) cart.delete(id); else cart.set(id,q); renderCart(); }
+        const inc = e.target.closest('[data-inc]'); if (inc) { const id = +inc.dataset.inc; const p = products.find(x=>x.id===id); cart.set(id, Math.min(p.stock,(cart.get(id)||0)+1)); renderCart(); }
+        const rem = e.target.closest('[data-rem]'); if (rem) { cart.delete(+rem.dataset.rem); renderCart(); }
+        const cl = e.target.closest('[data-close]'); if (cl) document.getElementById(cl.dataset.close).classList.remove('open');
+        const ar = e.target.closest('[data-area]'); if (ar) { try { localStorage.setItem('astha_delivery_area', ar.dataset.area); } catch (_) {} document.getElementById('loc-text').textContent = ar.dataset.area.split(',')[0]; document.getElementById('loc-modal').classList.remove('open'); toast(`Area set to ${ar.dataset.area}`); }
+        if (e.target.id === 'place-demo') { cart.clear(); renderCart(); document.getElementById('cart-drawer').classList.remove('open'); toast('Demo COD order placed!'); }
+        if (e.target.classList && e.target.classList.contains('overlay-backdrop')) e.target.classList.remove('open');
     });
 
-    document.getElementById('drawer-items').addEventListener('click', (e) => {
-        const dec = e.target.closest('[data-dec]');
-        const inc = e.target.closest('[data-inc]');
-        const rem = e.target.closest('[data-rem]');
-        if (dec) {
-            const id = Number(dec.getAttribute('data-dec'));
-            const q = (cart.get(id) || 1) - 1;
-            if (q <= 0) cart.delete(id); else cart.set(id, q);
-            updateCartUI();
-        } else if (inc) {
-            const id = Number(inc.getAttribute('data-inc'));
-            const p = products.find((x) => x.id === id);
-            cart.set(id, Math.min(p ? p.stock : 99, (cart.get(id) || 0) + 1));
-            updateCartUI();
-        } else if (rem) {
-            cart.delete(Number(rem.getAttribute('data-rem')));
-            updateCartUI();
-        }
+    document.getElementById('open-cart-btn').onclick = () => { renderCart(); document.getElementById('cart-drawer').classList.add('open'); };
+    document.getElementById('open-loc-btn').onclick = () => document.getElementById('loc-modal').classList.add('open');
+    document.getElementById('open-rewards-btn').onclick = () => document.getElementById('rewards-modal').classList.add('open');
+    document.getElementById('copy-welcome').onclick = () => toast('Code "WELCOME" copied! Promo checkout coming soon.');
+    document.getElementById('demo-search').oninput = renderGrids;
+    document.getElementById('car-prev').onclick = () => document.getElementById('best-carousel').scrollBy({ left: -320, behavior: 'smooth' });
+    document.getElementById('car-next').onclick = () => document.getElementById('best-carousel').scrollBy({ left: 320, behavior: 'smooth' });
+
+    // Mobile sidebar toggle & 5-slide hero slider
+    const sbToggle = document.getElementById('demo-sidebar-toggle');
+    const sbPanel = document.getElementById('demo-sidebar-panel');
+    if (sbToggle && sbPanel) {
+        sbToggle.onclick = () => {
+            if (window.matchMedia('(min-width: 1024px)').matches) return;
+            const open = sbToggle.getAttribute('aria-expanded') === 'true';
+            sbToggle.setAttribute('aria-expanded', String(!open));
+            sbPanel.classList.toggle('open', !open);
+        };
+    }
+
+    const sliderEl = document.getElementById('demo-hero-slider');
+    const dSlides = Array.from(document.querySelectorAll('[data-ds]'));
+    const dDots = Array.from(document.querySelectorAll('[data-dd]'));
+    let dIdx = 0, dTimer = null;
+    const dGo = (n) => {
+        dIdx = (n + dSlides.length) % dSlides.length;
+        dSlides.forEach((s, i) => {
+            const act = i === dIdx;
+            s.classList.toggle('active', act);
+            s.setAttribute('aria-hidden', String(!act));
+            s.querySelectorAll('a, button').forEach(el => el.setAttribute('tabindex', act ? '0' : '-1'));
+        });
+        dDots.forEach((d, i) => d.setAttribute('aria-current', String(i === dIdx)));
+    };
+    const dStart = () => {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        clearInterval(dTimer);
+        dTimer = setInterval(() => dGo(dIdx + 1), 5000);
+    };
+    dDots.forEach(d => d.onclick = () => { dGo(+d.dataset.dd); dStart(); });
+    document.getElementById('demo-hero-prev').onclick = () => { dGo(dIdx - 1); dStart(); };
+    document.getElementById('demo-hero-next').onclick = () => { dGo(dIdx + 1); dStart(); };
+    sliderEl.addEventListener('mouseenter', () => clearInterval(dTimer));
+    sliderEl.addEventListener('mouseleave', dStart);
+    sliderEl.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') { dGo(dIdx - 1); dStart(); }
+        if (e.key === 'ArrowRight') { dGo(dIdx + 1); dStart(); }
     });
+    let tx = null;
+    sliderEl.addEventListener('touchstart', e => { tx = e.touches[0] ? e.touches[0].clientX : null; }, { passive: true });
+    sliderEl.addEventListener('touchend', e => {
+        if (tx === null || !e.changedTouches[0]) return;
+        const dx = e.changedTouches[0].clientX - tx;
+        if (Math.abs(dx) > 45) { dGo(dx < 0 ? dIdx + 1 : dIdx - 1); dStart(); }
+        tx = null;
+    }, { passive: true });
+    dGo(0); dStart();
 
-    document.getElementById('drawer-summary').addEventListener('click', (e) => {
-        if (e.target.id === 'demo-order-btn') {
-            const code = 'AST-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(16).slice(2, 6).toUpperCase();
-            cart.clear();
-            updateCartUI();
-            document.getElementById('cart-backdrop').classList.remove('open');
-            toast(`Demo COD order ${code} placed!`);
-        }
-    });
-
-    const backdrop = document.getElementById('cart-backdrop');
-    document.getElementById('open-cart-btn').addEventListener('click', () => backdrop.classList.add('open'));
-    document.getElementById('close-cart-btn').addEventListener('click', () => backdrop.classList.remove('open'));
-    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) backdrop.classList.remove('open'); });
-
-    document.getElementById('search-form').addEventListener('submit', (e) => { e.preventDefault(); renderProducts(); });
-    document.getElementById('demo-search').addEventListener('input', renderProducts);
-    document.getElementById('filter-deal').addEventListener('change', renderProducts);
-    document.getElementById('filter-best').addEventListener('change', renderProducts);
-    document.getElementById('filter-sort').addEventListener('change', renderProducts);
-    document.getElementById('hero-deals-btn').addEventListener('click', () => {
-        document.getElementById('filter-deal').checked = true;
-        renderProducts();
-        document.getElementById('catalog').scrollIntoView({ behavior: 'smooth' });
-    });
-
-    renderPills();
-    renderProducts();
-    updateCartUI();
+    renderCategories(); renderGrids(); renderCart(); renderWish();
 })();
 </script>
 </body>

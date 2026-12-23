@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Deals | Astha Grocery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="pv-header"></div>
+<main class="section">
+    <div class="container">
+        <nav class="breadcrumb"><a href="demo.html">Home</a> / <span>Daily Deals</span></nav>
+        <div class="deals-strip" style="margin-bottom:1.75rem;">
+            <img src="../assets/images/theme/daily-deals-strip.jpg" alt="">
+            <div class="deals-strip-copy">
+                <h1 style="margin:0 0 0.35rem;color:#fff;">Today&rsquo;s Daily Deals</h1>
+                <p>Save up to 50% on fresh produce, dairy, and everyday pantry essentials before midnight.</p>
+                <div class="countdown-group" id="deals-cd">
+                    <span class="countdown-chip" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);"><strong data-cd="hrs">12</strong><small>Hrs</small></span>
+                    <span class="countdown-chip" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);"><strong data-cd="mins">00</strong><small>Mins</small></span>
+                    <span class="countdown-chip" style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);"><strong data-cd="secs">00</strong><small>Secs</small></span>
+                </div>
+            </div>
+            <div class="discount-burst"><div><span>Up to</span><strong>50%</strong><span>OFF</span></div></div>
+        </div>
+        <div class="product-grid" id="deals-page-grid"></div>
+    </div>
+</main>
+<div id="pv-footer"></div>
+<script src="preview-core.js"></script>
+<script>
+const A = window.AsthaPreview;
+A.renderChrome('deals');
+A.initCountdown('deals-cd');
+document.getElementById('deals-page-grid').innerHTML = A.products.filter(p => p.deal || p.discount).map(p => A.cardHtml(p, true)).join('');
+</script>
+</body>
+</html>

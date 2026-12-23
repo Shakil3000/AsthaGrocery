@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Store Policies | Astha Grocery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="pv-header"></div>
+<main class="section">
+    <div class="container">
+        <nav class="breadcrumb"><a href="demo.html">Home</a> / <span>Policies</span></nav>
+        <div class="section-head"><div><h1>Store Policies</h1><p class="muted" style="margin:0.2rem 0 0;">Transparent policies for our Cash on Delivery (COD) grocery store.</p></div></div>
+        <div class="tabs-card">
+            <div class="tab-list" id="pol-tabs">
+                <button type="button" class="tab-trigger" data-pt="privacy" aria-selected="true">Privacy Policy</button>
+                <button type="button" class="tab-trigger" data-pt="terms" aria-selected="false">Terms &amp; Conditions</button>
+                <button type="button" class="tab-trigger" data-pt="returns" aria-selected="false">Return &amp; Refund</button>
+                <button type="button" class="tab-trigger" data-pt="delivery" aria-selected="false">Delivery Policy</button>
+            </div>
+            <div class="tab-panel" data-pp="privacy"><h2>Privacy Policy</h2><p>We collect only your name, email, phone, and address to fulfill COD orders. Passwords are bcrypt-hashed and zero card data is stored.</p></div>
+            <div class="tab-panel" data-pp="terms" hidden><h2>Terms &amp; Conditions</h2><p>Prices are shown in BDT (৳). Stock reserves atomically at checkout. Cash on Delivery is the sole payment method.</p></div>
+            <div class="tab-panel" data-pp="returns" hidden><h2>Return &amp; Refund Policy</h2><p>Fresh items can be inspected and refused on delivery with zero charge. Packaged issues can be reported within 24 hours.</p></div>
+            <div class="tab-panel" data-pp="delivery" hidden><h2>Delivery Policy</h2><table class="spec-table"><tr><th>Standard Fee</th><td>৳60.00</td></tr><tr><th>Free Over</th><td>৳1,000.00</td></tr><tr><th>Hours</th><td>9:00 AM &ndash; 10:00 PM (BST)</td></tr><tr><th>Payment</th><td>Cash on Delivery (COD)</td></tr></table></div>
+        </div>
+    </div>
+</main>
+<div id="pv-footer"></div>
+<script src="preview-core.js"></script>
+<script>
+const A = window.AsthaPreview; A.renderChrome('policies');
+const setTab = (t) => {
+    document.querySelectorAll('[data-pt]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.pt === t)));
+    document.querySelectorAll('[data-pp]').forEach(p => { p.hidden = p.dataset.pp !== t; });
+};
+document.querySelectorAll('[data-pt]').forEach(b => b.onclick = () => setTab(b.dataset.pt));
+const init = new URLSearchParams(location.search).get('tab');
+if (['privacy','terms','returns','delivery'].includes(init)) setTab(init);
+</script>
+</body>
+</html>

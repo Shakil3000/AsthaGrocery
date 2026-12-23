@@ -1,0 +1,104 @@
+================================================================================
+ASTHA GROCERY — COMPLETE MENU, SUB-PAGE, LINKING & ROUTING MAP
+Project: Astha Grocery (CSE 3210, Varendra University)
+Updated: 23 December 2026
+================================================================================
+
+1. TOP HEADER BAR (includes/header.php — visible on all pages)
+--------------------------------------------------------------------------------
+  Brand Logo        -> index.php                          [Home]
+  Search Form       -> products.php?q=<keyword>           [Search Results]
+  Live Search API   -> api/search.php?q=<term>            [JSON Suggestions]
+  Wishlist Icon     -> #wishlist-drawer (localStorage)    [Slide-out Drawer]
+  Track Order       -> orders.php                         [Auth Required]
+  Login / Account   -> login.php (guest)                  [Auth]
+                       orders.php (customer)              [Customer]
+                       admin/index.php (admin)            [Admin]
+  Logout (POST)     -> logout.php                         [CSRF Protected]
+  Cart Icon         -> cart.php                           [Shopping Cart]
+  Delivery Area     -> #location-modal (localStorage)     [Area Picker]
+
+2. PRIMARY NAVIGATION MENU (Dark Sub-Nav: hero-subnav / header-subnav)
+--------------------------------------------------------------------------------
+  Home              -> index.php                          [Dedicated]
+  Shop              -> products.php                       [Dedicated Catalog]
+  Deals             -> deals.php                          [Dedicated Deals Page]
+  Best Sellers      -> best-sellers.php                   [Dedicated Best Sellers]
+  About Us          -> about.php                          [Dedicated]
+  Contact           -> contact.php                        [Dedicated]
+  Policies          -> policy.php                         [Policies Hub]
+  Support Hotline   -> contact.php                        [+880 1700-000000]
+
+3. SHOP BY CATEGORIES (Hero Sidebar & Inner Dropdown — Dynamic DB Routing)
+--------------------------------------------------------------------------------
+  Fresh Fruits      -> products.php?category=fresh-fruits
+  Vegetables        -> products.php?category=vegetables
+  Dairy & Eggs      -> products.php?category=dairy-eggs
+  Rice, Dal & Oil   -> products.php?category=rice-dal-oil
+  Spices & Pantry   -> products.php?category=spices-pantry
+  Snacks & Drinks   -> products.php?category=snacks-drinks
+  Household Care    -> products.php?category=household-care
+  Meat & Fish       -> products.php?category=meat-fish
+  --- Quick Links ---
+  Top Offers        -> deals.php
+  Best Sellers      -> best-sellers.php
+
+4. POLICIES SUB-PAGES (Separate Dedicated PHP Pages + Policies Hub)
+--------------------------------------------------------------------------------
+  Policies Hub      -> policy.php                         [Cards + Links to all]
+  Privacy Policy    -> privacy-policy.php                 [Dedicated]
+  Terms & Cond.     -> terms.php                          [Dedicated]
+  Return & Refund   -> return-policy.php                  [Dedicated]
+  Delivery Policy   -> delivery-policy.php                [Dedicated]
+  (Legacy ?tab=privacy|terms|returns|delivery redirects to dedicated pages)
+
+5. PRODUCT, CART, CHECKOUT & ORDER FLOW
+--------------------------------------------------------------------------------
+  Product Detail    -> product.php?slug=<slug>            [Rich PDP + Tabs]
+  Product by ID     -> product.php?id=<id>                [Fallback Lookup]
+  Shopping Cart     -> cart.php                           [GET view / POST mutate]
+  AJAX Cart API     -> api/cart.php                       [POST JSON + CSRF]
+  Checkout (COD)    -> checkout.php                       [Auth + SQL Transaction]
+  Order Confirmed   -> order-success.php?order=<number>   [Auth]
+  Order History     -> orders.php                         [Auth]
+
+6. AUTHENTICATION SUB-PAGES
+--------------------------------------------------------------------------------
+  Sign In           -> login.php                          [Guest; merges cart]
+  Create Account    -> register.php                       [Guest; customer role]
+  Sign Out          -> logout.php                         [Clears session]
+
+7. ADMIN PANEL SUB-PAGES (admin/* — require_admin() guard)
+--------------------------------------------------------------------------------
+  Dashboard         -> admin/index.php                    [KPIs + Low Stock]
+  Products          -> admin/products.php                 [List / Search / Toggle]
+  Add / Edit Prod.  -> admin/product-form.php[?id=<id>]   [CRUD + Image Upload]
+  Categories        -> admin/categories.php               [CRUD]
+  Orders            -> admin/orders.php[?status=<state>]  [Status Management]
+
+8. FOOTER MENU (includes/footer.php — 5 Columns)
+--------------------------------------------------------------------------------
+  Col 1 (Brand)     -> index.php, contact.php (social links)
+  Col 2 (Quick)     -> index.php, products.php, deals.php, best-sellers.php,
+                       about.php, contact.php
+  Col 3 (Category)  -> products.php?category=<slug> (6 core categories)
+  Col 4 (Policies)  -> privacy-policy.php, terms.php, return-policy.php,
+                       delivery-policy.php, orders.php, login.php
+  Col 5 (Contact)   -> Phone, Email, Dhaka location, COD badge
+  Bottom Bar        -> privacy-policy.php, terms.php, return-policy.php,
+                       delivery-policy.php, contact.php
+
+9. ERROR & STATIC PREVIEW PAGES
+--------------------------------------------------------------------------------
+  Not Found (404)   -> 404.php                            [HTTP 404]
+  Offline UI Demo   -> examples/demo.html                 [No MySQL required]
+
+10. URL & ROUTING CONVENTIONS
+--------------------------------------------------------------------------------
+  * Always generate PHP links via url('page.php') and assets via asset('...').
+  * Root-entry pages work identically on XAMPP subfolder (/ecommarce_project/)
+    and PHP built-in server (http://127.0.0.1:8000/).
+  * Protected folders (config/, includes/, database/) deny direct HTTP access
+    via .htaccess.
+  * Every POST action verifies CSRF token via require_csrf().
+================================================================================

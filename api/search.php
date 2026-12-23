@@ -6,23 +6,24 @@
 
 declare(strict_types=1);
 
-header('Content-Type: application/json; charset=utf-8');
+define('ASTHA_API_MODE', true);
 
 require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../includes/helpers.php';
+require_once __DIR__ . '/../includes/components.php';
 
 $q = trim((string)($_GET['q'] ?? ''));
 
 if (mb_strlen($q) < 2) {
-    echo json_encode(['ok' => true, 'items' => []]);
-    exit;
+    json_response(['ok' => true, 'items' => []]);
 }
 
 $stmt = db()->prepare(
-    'SELECT id, name, slug, unit, price, discount_price, image_url
-     FROM products
-     WHERE is_active = 1 AND (name LIKE :q OR description LIKE :q2)
-     ORDER BY is_best_seller DESC, name ASC
+    'SELECT p.id, p.name, p.slug, p.unit, p.price, p.discount_price, p.image_url, c.slug AS category_slug
+     FROM products p
+     INNER JOIN categories c ON c.id = p.category_id
+     WHERE p.is_active = 1 AND (p.name LIKE :q OR p.description LIKE :q2)
+     ORDER BY p.is_best_seller DESC, p.name ASC
      LIMIT 8'
 );
 $pattern = '%' . $q . '%';
@@ -38,9 +39,9 @@ foreach ($stmt->fetchAll() as $row) {
         'price'           => (float)$row['price'],
         'effective_price' => effective_price($row),
         'formatted_price' => format_bdt(effective_price($row)),
-        'image_url'       => product_image($row['image_url']),
+        'image_url'       => theme_product_image($row),
         'url'             => url('product.php?slug=' . urlencode($row['slug'])),
     ];
 }
 
-echo json_encode(['ok' => true, 'items' => $items]);
+json_response(['ok' => true, 'items' => $items]);

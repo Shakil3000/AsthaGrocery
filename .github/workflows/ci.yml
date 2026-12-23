@@ -65,6 +65,20 @@ jobs:
           echo "Seed bcrypt hash verified.\n";
           PHP
 
+      - name: Verify HS256 JWT helper unit tests
+        run: |
+          php <<'PHP'
+          <?php
+          require_once 'includes/jwt.php';
+          $tok = jwt_encode(['sub' => 42, 'role' => 'customer'], 60, 'ci-test-secret');
+          $dec = jwt_decode($tok, 'ci-test-secret');
+          if (!$dec || ($dec['sub'] ?? null) !== 42) { fwrite(STDERR, "JWT roundtrip failed\n"); exit(1); }
+          if (jwt_decode($tok, 'wrong-secret') !== null) { fwrite(STDERR, "JWT accepted wrong secret\n"); exit(1); }
+          $exp = jwt_encode(['sub' => 1], -10, 'ci-test-secret');
+          if (jwt_decode($exp, 'ci-test-secret') !== null) { fwrite(STDERR, "JWT accepted expired token\n"); exit(1); }
+          echo "JWT unit tests passed.\n";
+          PHP
+
   smoke-test:
     name: MySQL & Runtime Smoke Test
     runs-on: ubuntu-latest
@@ -141,6 +155,18 @@ jobs:
             "/products.php" \
             "/products.php?category=fresh-fruits" \
             "/product.php?slug=rajshahi-himsagar-mango" \
+            "/about.php" \
+            "/contact.php" \
+            "/category.php" \
+            "/wishlist.php" \
+            "/track-order.php" \
+            "/deals.php" \
+            "/best-sellers.php" \
+            "/policy.php" \
+            "/privacy-policy.php" \
+            "/terms.php" \
+            "/return-policy.php" \
+            "/delivery-policy.php" \
             "/cart.php" \
             "/login.php" \
             "/register.php" \
@@ -149,7 +175,10 @@ jobs:
             "/assets/css/admin.css" \
             "/assets/js/main.js" \
             "/assets/js/admin.js" \
-            "/assets/images/placeholder.svg"
+            "/assets/images/placeholder.svg" \
+            "/assets/images/theme/hero-basket.jpg" \
+            "/assets/images/theme/product-potato.jpg" \
+            "/assets/images/theme/art-onion.svg"
           do
             code=$(curl -sS -o /tmp/body -w "%{http_code}" "http://127.0.0.1:8000${path}")
             echo "$code  $path"
@@ -163,19 +192,40 @@ jobs:
           # Verify real DB data rendered on home page
           curl -sf http://127.0.0.1:8000/index.php | grep -q "Rajshahi Himsagar Mango"
 
-          # Verify live JSON search endpoint queries MySQL
+          # Verify JSON REST API endpoints query MySQL cleanly
+          health_json=$(curl -sf "http://127.0.0.1:8000/api/health.php")
+          echo "Health API: $health_json"
+          echo "$health_json" | grep -q '"ok":true'
+
+          cats_json=$(curl -sf "http://127.0.0.1:8000/api/categories.php")
+          echo "$cats_json" | grep -q '"ok":true'
+          echo "$cats_json" | grep -q 'fresh-fruits'
+
+          prods_json=$(curl -sf "http://127.0.0.1:8000/api/products.php?category=fresh-fruits")
+          echo "$prods_json" | grep -q '"ok":true'
+          echo "$prods_json" | grep -q 'Rajshahi Himsagar Mango'
+
           search_json=$(curl -sf "http://127.0.0.1:8000/api/search.php?q=mango")
           echo "Search API: $search_json"
           echo "$search_json" | grep -q '"ok":true'
           echo "$search_json" | grep -q 'Rajshahi Himsagar Mango'
 
-          # Verify admin route enforces auth redirect (302 -> /login.php)
-          admin_code=$(curl -sS -o /dev/null -w "%{http_code}" http://127.0.0.1:8000/admin/index.php)
-          echo "$admin_code  /admin/index.php"
-          if [ "$admin_code" != "302" ]; then
-            echo "::error::Expected 302 redirect for unauthenticated /admin/index.php, got $admin_code"
+          auth_code=$(curl -sS -o /tmp/auth_body -w "%{http_code}" "http://127.0.0.1:8000/api/auth.php")
+          echo "$auth_code  /api/auth.php (unauthenticated)"
+          if [ "$auth_code" != "401" ]; then
+            echo "::error::Expected 401 for guest GET /api/auth.php, got $auth_code"
             exit 1
           fi
+
+          # Verify admin routes enforce auth redirect (302 -> /login.php)
+          for apath in "/admin/index.php" "/admin/products.php" "/admin/categories.php" "/admin/orders.php" "/admin/users.php" "/admin/order-print.php?id=1"; do
+            admin_code=$(curl -sS -o /dev/null -w "%{http_code}" "http://127.0.0.1:8000${apath}")
+            echo "$admin_code  ${apath}"
+            if [ "$admin_code" != "302" ]; then
+              echo "::error::Expected 302 redirect for unauthenticated ${apath}, got $admin_code"
+              exit 1
+            fi
+          done
 
           # Ensure no PHP warnings/fatal errors in server log
           if grep -iE "Fatal error|Parse error|Uncaught|Warning:" /tmp/php-server.log; then

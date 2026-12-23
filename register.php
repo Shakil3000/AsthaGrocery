@@ -117,11 +117,16 @@ require_once __DIR__ . '/includes/header.php';
                     <input id="password_confirm" type="password" name="password_confirm" minlength="6" required>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-block btn-lg">Create Account</button>
+                <button type="submit" class="btn btn-primary btn-block btn-lg">
+                    <?= icon('user', 18) ?> <span>Create Account</span>
+                </button>
             </form>
 
             <p class="auth-switch">
                 Already have an account? <a href="<?= e(url('login.php')) ?>">Sign in</a>
+            </p>
+            <p class="auth-switch" style="margin-top:0.5rem;">
+                <a href="<?= e(url('index.php')) ?>" class="muted">&larr; Back to Store</a>
             </p>
         </div>
     </div>

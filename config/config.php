@@ -35,6 +35,25 @@ define('FREE_DELIVERY_THRESHOLD', 1000.00);
 define('LOW_STOCK_THRESHOLD', 5);
 define('PRODUCTS_PER_PAGE', 12);
 
+// Auth, Session, Cookie & JWT Security Defaults
+define('SESSION_IDLE_TIMEOUT', (int)($local['session_idle_timeout'] ?? 1800));  // 30 min idle
+define('SESSION_MAX_LIFETIME', (int)($local['session_max_lifetime'] ?? 43200)); // 12 hr max
+define('LOGIN_MAX_ATTEMPTS', (int)($local['login_max_attempts'] ?? 5));
+define('LOGIN_LOCKOUT_SECONDS', (int)($local['login_lockout_seconds'] ?? 300)); // 5 min lockout
+define('JWT_TTL', (int)($local['jwt_ttl'] ?? 3600));                            // 1 hr token
+define('JWT_ISSUER', (string)($local['jwt_issuer'] ?? 'astha-grocery'));
+$configuredJwtSecret = (string)($local['jwt_secret'] ?? (getenv('ASTHA_JWT_SECRET') ?: ''));
+if ($configuredJwtSecret === '') {
+    if (!APP_DEBUG) {
+        error_log('CRITICAL: jwt_secret is not configured in config/config.local.php or ASTHA_JWT_SECRET.');
+        http_response_code(500);
+        exit('Server configuration error.');
+    }
+    // Dev-only fallback tied to install path (set jwt_secret in config.local.php for production!)
+    $configuredJwtSecret = hash('sha256', 'astha-dev-only:' . __DIR__ . ':' . DB_NAME);
+}
+define('JWT_SECRET', $configuredJwtSecret);
+
 // Paths
 define('APP_ROOT', dirname(__DIR__));
 define('UPLOAD_PRODUCTS_DIR', APP_ROOT . '/assets/images/products');

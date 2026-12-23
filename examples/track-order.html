@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Order | Astha Grocery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="pv-header"></div>
+<main class="section">
+    <div class="container">
+        <nav class="breadcrumb"><a href="demo.html">Home</a> / <span>Track Order</span></nav>
+        <div class="card auth-card" style="max-width:520px;">
+            <span class="hero-eyebrow">Order Status</span>
+            <h1>Track Your Order</h1>
+            <p class="muted">Enter your order number to preview order tracking (live DB tracking runs on PHP + MySQL <code>orders.php</code>).</p>
+            <form id="t-form">
+                <div class="form-group"><label for="ord-num">Order Number</label><input id="ord-num" type="text" placeholder="AST-20261223-A1B2" required></div>
+                <button type="submit" class="btn btn-primary btn-block">Check Status</button>
+            </form>
+            <div id="t-result" style="margin-top:1rem;"></div>
+        </div>
+    </div>
+</main>
+<div id="pv-footer"></div>
+<script src="preview-core.js"></script>
+<script>
+const A = window.AsthaPreview; A.renderChrome('track');
+document.getElementById('t-form').onsubmit = (e) => {
+    e.preventDefault();
+    const num = document.getElementById('ord-num').value.trim();
+    document.getElementById('t-result').innerHTML = `<div class="cod-box" style="margin:0;"><strong>Demo Preview: ${num}</strong><p>Status: <span class="status-pill status-processing">Processing</span> &middot; Payment: Cash on Delivery</p></div>`;
+};
+</script>
+</body>
+</html>

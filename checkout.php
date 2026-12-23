@@ -36,8 +36,8 @@ if (is_post()) {
     if ($form['customer_name'] === '') {
         $errors[] = 'Please enter the recipient name.';
     }
-    if ($form['customer_phone'] === '' || strlen($form['customer_phone']) < 10) {
-        $errors[] = 'Please enter a valid contact phone number.';
+    if ($form['customer_phone'] === '' || !preg_match('/^(?:\+?88)?01[3-9]\d{8}$/', preg_replace('/[\s\-]+/', '', $form['customer_phone']) ?? '')) {
+        $errors[] = 'Please enter a valid Bangladeshi phone number (e.g. 01XXXXXXXXX).';
     }
     if ($form['delivery_address'] === '' || strlen($form['delivery_address']) < 8) {
         $errors[] = 'Please enter a complete delivery address.';
@@ -138,6 +138,9 @@ if (is_post()) {
         } catch (Throwable $ex) {
             if ($pdo->inTransaction()) {
                 $pdo->rollBack();
+            }
+            if (!($ex instanceof RuntimeException)) {
+                error_log('Checkout failed for user ' . (int)$user['id'] . ': ' . $ex->getMessage());
             }
             $errors[] = $ex instanceof RuntimeException
                 ? $ex->getMessage()

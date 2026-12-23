@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart | Astha Grocery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="pv-header"></div>
+<main class="section">
+    <div class="container">
+        <nav class="breadcrumb"><a href="demo.html">Home</a> / <span>Shopping Cart</span></nav>
+        <div class="section-head">
+            <h1>Your Shopping Cart</h1>
+            <a href="shop.html" class="section-link">&larr; Continue shopping</a>
+        </div>
+        <div id="pv-cart-root"></div>
+    </div>
+</main>
+<div id="pv-footer"></div>
+<script src="preview-core.js"></script>
+<script>
+(function () {
+    'use strict';
+    const A = window.AsthaPreview;
+    A.renderChrome('cart');
+    const root = document.getElementById('pv-cart-root');
+    const DELIVERY_FEE = 60;
+    const FREE_THRESHOLD = 1000;
+
+    function render() {
+        const cartObj = A.getCart();
+        const items = [];
+        let subtotal = 0;
+        let count = 0;
+
+        Object.entries(cartObj).forEach(([idStr, qtyVal]) => {
+            const p = A.products.find(x => String(x.id) === String(idStr));
+            const qty = Math.max(0, Number(qtyVal || 0));
+            if (!p || qty <= 0) return;
+            const unitPrice = A.eff(p);
+            const lineTotal = unitPrice * qty;
+            subtotal += lineTotal;
+            count += qty;
+            items.push({ p, qty, unitPrice, lineTotal });
+        });
+
+        A.syncBadges();
+
+        if (!items.length) {
+            root.innerHTML = `<div class="empty-state"><h3>Your cart is empty</h3><p>Explore fresh fruits, vegetables, dairy, and pantry staples to start your order.</p><a href="shop.html" class="btn btn-primary">Browse Groceries</a></div>`;
+            return;
+        }
+
+        const fee = subtotal >= FREE_THRESHOLD ? 0 : DELIVERY_FEE;
+        const total = subtotal + fee;
+
+        root.innerHTML = `
+            <div class="cart-layout">
+                <div class="cart-items-panel">
+                    ${items.map(it => `
+                        <div class="cart-item">
+                            <a href="product.html?slug=${it.p.slug}">
+                                <img src="${A.imgFor(it.p.slug)}" alt="${it.p.name}" class="cart-item-img" onerror="this.src='${A.PLACEHOLDER}'">
+                            </a>
+                            <div class="cart-item-info">
+                                <h3><a href="product.html?slug=${it.p.slug}">${it.p.name}</a></h3>
+                                <p class="muted">${it.p.unit} &middot; ${A.fmt(it.unitPrice)} each</p>
+                                <div class="cart-item-controls">
+                                    <div class="qty-stepper" style="height:36px;">
+                                        <button type="button" data-cdec="${it.p.id}" style="width:32px;">&minus;</button>
+                                        <input type="number" readonly value="${it.qty}" aria-label="Quantity" style="width:42px;">
+                                        <button type="button" data-cinc="${it.p.id}" style="width:32px;">+</button>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-danger-outline" data-crem="${it.p.id}">Remove</button>
+                                </div>
+                            </div>
+                            <div class="cart-item-total">${A.fmt(it.lineTotal)}</div>
+                        </div>
+                    `).join('')}
+                    <div class="clear-cart-row">
+                        <button type="button" class="btn btn-sm btn-outline" id="pv-clear-cart">Clear Cart</button>
+                    </div>
+                </div>
+
+                <aside class="summary-card">
+                    <h2>Order Summary</h2>
+                    <div class="summary-row"><span>Subtotal (${count} item${count === 1 ? '' : 's'})</span><strong>${A.fmt(subtotal)}</strong></div>
+                    <div class="summary-row"><span>Delivery Fee</span><strong>${fee === 0 ? 'Free' : A.fmt(fee)}</strong></div>
+                    ${fee > 0 ? `<p class="muted small-note">Add ${A.fmt(FREE_THRESHOLD - subtotal)} more for free delivery.</p>` : ''}
+                    <div class="summary-row summary-total"><span>Total (COD)</span><strong>${A.fmt(total)}</strong></div>
+
+                    <form id="pv-checkout-form" style="margin-top:1rem;">
+                        <div class="form-group"><label for="co-name">Full Name *</label><input id="co-name" type="text" value="Demo Shopper" required></div>
+                        <div class="form-group"><label for="co-phone">Phone Number *</label><input id="co-phone" type="tel" value="01700000002" required></div>
+                        <div class="form-group"><label for="co-addr">Delivery Address *</label><textarea id="co-addr" rows="2" required>Dhanmondi, Dhaka</textarea></div>
+                        <button type="submit" class="btn btn-primary btn-block btn-lg">Place Demo COD Order</button>
+                    </form>
+                </aside>
+            </div>
+        `;
+    }
+
+    root.addEventListener('click', (e) => {
+        const cartObj = A.getCart();
+        const dec = e.target.closest('[data-cdec]');
+        const inc = e.target.closest('[data-cinc]');
+        const rem = e.target.closest('[data-crem]');
+        if (dec) {
+            const id = String(dec.dataset.cdec);
+            const next = Number(cartObj[id] || 1) - 1;
+            if (next <= 0) delete cartObj[id]; else cartObj[id] = next;
+            A.saveCart(cartObj); render();
+        } else if (inc) {
+            const id = String(inc.dataset.cinc);
+            const p = A.products.find(x => String(x.id) === id);
+            cartObj[id] = Math.min(p ? p.stock : 99, Number(cartObj[id] || 0) + 1);
+            A.saveCart(cartObj); render();
+        } else if (rem) {
+            delete cartObj[String(rem.dataset.crem)];
+            A.saveCart(cartObj); render();
+            A.toast('Item removed from cart.');
+        } else if (e.target.id === 'pv-clear-cart') {
+            A.saveCart({}); render();
+            A.toast('Cart cleared.');
+        }
+    });
+
+    root.addEventListener('submit', (e) => {
+        if (e.target.id !== 'pv-checkout-form') return;
+        e.preventDefault();
+        const code = 'AST-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.random().toString(16).slice(2, 6).toUpperCase();
+        const name = document.getElementById('co-name').value.trim();
+        const addr = document.getElementById('co-addr').value.trim();
+        A.saveCart({});
+        A.syncBadges();
+        root.innerHTML = `<div class="card empty-state success-card"><div class="success-icon">&#10003;</div><h1>Demo Order Confirmed!</h1><p>Order Number: <strong>${code}</strong></p><p class="muted">Recipient: ${name} &middot; ${addr}</p><p class="muted">Payment Method: Cash on Delivery (UI preview — real DB orders run on PHP + MySQL).</p><div class="hero-actions" style="justify-content:center;"><a href="track-order.html" class="btn btn-primary">Track Order</a><a href="shop.html" class="btn btn-outline">Continue Shopping</a></div></div>`;
+        A.toast(`Order ${code} placed!`);
+    });
+
+    render();
+})();
+</script>
+</body>
+</html>

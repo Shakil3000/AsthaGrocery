@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Us | Astha Grocery</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<div id="pv-header"></div>
+<main class="section">
+    <div class="container">
+        <nav class="breadcrumb"><a href="demo.html">Home</a> / <span>Contact Us</span></nav>
+        <h1 style="margin-top:0;">Contact Astha Grocery</h1>
+        <div class="info-grid">
+            <div class="card form-card">
+                <h2>Get in Touch</h2>
+                <ul style="list-style:none;padding:0;display:grid;gap:0.65rem;">
+                    <li>&#128222; +880 1700-000000 (9:00 AM &ndash; 10:00 PM)</li>
+                    <li>&#9993; support@asthagrocery.local</li>
+                    <li>&#128205; Dhaka, Bangladesh</li>
+                </ul>
+            </div>
+            <div class="card form-card">
+                <h2>Send a Message</h2>
+                <form id="c-form">
+                    <div class="form-group"><label for="cn">Name *</label><input id="cn" type="text" required></div>
+                    <div class="form-group"><label for="ce">Email *</label><input id="ce" type="email" required></div>
+                    <div class="form-group"><label for="cm">Message *</label><textarea id="cm" rows="3" required></textarea></div>
+                    <button type="submit" class="btn btn-primary btn-block">Send Message</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<div id="pv-footer"></div>
+<script src="preview-core.js"></script>
+<script>
+const A = window.AsthaPreview; A.renderChrome('contact');
+document.getElementById('c-form').onsubmit = (e) => { e.preventDefault(); e.target.reset(); A.toast('Message received (demo preview).'); };
+</script>
+</body>
+</html>
